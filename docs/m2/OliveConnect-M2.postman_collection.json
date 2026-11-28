@@ -1,0 +1,514 @@
+{
+  "info": {
+    "name": "OliveConnect - M2 Alertes et notifications",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Tokens (profil dev)",
+      "item": [
+        {
+          "name": "Token AGRICULTEUR u-agri1 (propriétaire de v1)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/dev/token?userId=u-agri1&role=AGRICULTEUR"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('tokenAgri', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Token AGRICULTEUR u-agri2 (propriétaire de v2, v3)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/dev/token?userId=u-agri2&role=AGRICULTEUR"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('tokenAgri2', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Token RESPONSABLE_COLLECTE u-collecte",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/dev/token?userId=u-collecte&role=RESPONSABLE_COLLECTE"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('tokenCollecte', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nominaux",
+      "item": [
+        {
+          "name": "1. Signaler (AGRICULTEUR, verger v1) -> 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAgri}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/alertes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"MATURITE\",\n  \"description\": \"Olives mûres, prêtes à cueillir\",\n  \"vergerId\": \"v1\",\n  \"latitude\": 34.7406,\n  \"longitude\": 10.7603\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('alerteId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1b. Signaler une 2e alerte MATURITE -> 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAgri}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/alertes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"MATURITE\",\n  \"description\": \"Olives mûres, prêtes à cueillir\",\n  \"vergerId\": \"v1\",\n  \"latitude\": 34.7406,\n  \"longitude\": 10.7603\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('alerteId2', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Mes alertes -> 200",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAgri}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/alertes/mes-alertes"
+          }
+        },
+        {
+          "name": "3. Lister NOUVELLE (RESP) -> 200",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCollecte}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/alertes?statut=NOUVELLE&page=0&size=20"
+          }
+        },
+        {
+          "name": "4. Proches 10 km de Sfax (RESP) -> 200",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCollecte}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/alertes/proches?lat=34.74&lng=10.76&rayon=10"
+          }
+        },
+        {
+          "name": "5. Prendre en charge -> 200",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCollecte}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/alertes/{{alerteId}}/prendre-en-charge"
+          }
+        },
+        {
+          "name": "6. Résoudre -> 200",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCollecte}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/alertes/{{alerteId}}/resoudre"
+          }
+        },
+        {
+          "name": "7. Transformer en récolte urgente (alerte 2) -> 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCollecte}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/alertes/{{alerteId2}}/transformer-en-recolte"
+          }
+        },
+        {
+          "name": "8. Mes notifications -> 200",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAgri}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/notifications"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('notifId', (pm.response.json().content[0]||{}).id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "9. Compteur non lues -> 200",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAgri}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/notifications/non-lues/count"
+          }
+        },
+        {
+          "name": "10. Marquer lu -> 200",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAgri}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/notifications/{{notifId}}/lu"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Alternatifs",
+      "item": [
+        {
+          "name": "Latitude 95 -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAgri}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/alertes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"MATURITE\",\n  \"description\": \"Olives mûres, prêtes à cueillir\",\n  \"vergerId\": \"v1\",\n  \"latitude\": 95,\n  \"longitude\": 10.7603\n}"
+            }
+          }
+        },
+        {
+          "name": "Longitude -200 -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAgri}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/alertes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"MATURITE\",\n  \"description\": \"Olives mûres, prêtes à cueillir\",\n  \"vergerId\": \"v1\",\n  \"latitude\": 34.7406,\n  \"longitude\": -200\n}"
+            }
+          }
+        },
+        {
+          "name": "Verger inexistant -> 404",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAgri}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/alertes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"MATURITE\",\n  \"description\": \"Olives mûres, prêtes à cueillir\",\n  \"vergerId\": \"inconnu\",\n  \"latitude\": 34.7406,\n  \"longitude\": 10.7603\n}"
+            }
+          }
+        },
+        {
+          "name": "Verger d'un autre agriculteur (v2 avec u-agri1) -> 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAgri}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/alertes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"MATURITE\",\n  \"description\": \"Olives mûres, prêtes à cueillir\",\n  \"vergerId\": \"v2\",\n  \"latitude\": 34.7406,\n  \"longitude\": 10.7603\n}"
+            }
+          }
+        },
+        {
+          "name": "Signaler avec le rôle RESPONSABLE_COLLECTE -> 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCollecte}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/alertes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"MATURITE\",\n  \"description\": \"Olives mûres, prêtes à cueillir\",\n  \"vergerId\": \"v1\",\n  \"latitude\": 34.7406,\n  \"longitude\": 10.7603\n}"
+            }
+          }
+        },
+        {
+          "name": "Lister sans token -> 401",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/alertes"
+          }
+        },
+        {
+          "name": "Résoudre une alerte déjà RESOLUE -> 409",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCollecte}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/alertes/{{alerteId}}/resoudre"
+          }
+        },
+        {
+          "name": "Prendre en charge une alerte déjà traitée -> 409",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCollecte}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/alertes/{{alerteId}}/prendre-en-charge"
+          }
+        },
+        {
+          "name": "Alerte inconnue -> 404",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCollecte}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/alertes/inconnue/prendre-en-charge"
+          }
+        },
+        {
+          "name": "Proches avec rayon 0 -> 400",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenCollecte}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/alertes/proches?lat=34.74&lng=10.76&rayon=0"
+          }
+        },
+        {
+          "name": "Marquer lue la notification d'un autre -> 403",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAgri2}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/notifications/{{notifId}}/lu"
+          }
+        }
+      ]
+    }
+  ]
+}
