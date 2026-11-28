@@ -61,3 +61,39 @@ export type StatutAlerte = 'NOUVELLE' | 'PRISE_EN_CHARGE' | 'RESOLUE';
 export type TypeAlerte = 'MATURITE' | 'PLUIE' | 'RAVAGEURS';
 export type StatutRecolte = 'EN_ATTENTE' | 'VALIDEE' | 'PLANIFIEE' | 'EN_COURS' | 'TERMINEE' | 'ANNULEE';
 export type StatutTournee = 'PLANIFIEE' | 'EN_COURS' | 'TERMINEE' | 'ANNULEE';
+
+// ---- M1 : contrats réellement livrés par le backend (auth, vergers, récoltes, tournées) ----
+export type StatutVerger = 'EN_ATTENTE' | 'EN_RECOLTE' | 'RECOLTE_TERMINEE';
+export interface Utilisateur { id: string; nom: string; prenom: string; email: string; telephone: string | null; role: Role; actif: boolean }
+export interface UtilisateurResume { id: string; nom: string; prenom: string }
+export interface AuthResult { token: string; type: string; utilisateur: Utilisateur }
+export interface RegisterInput { nom: string; prenom: string; email: string; motDePasse: string; telephone?: string }
+export interface UtilisateurCreateInput { nom: string; prenom: string; email: string; motDePasse: string; telephone?: string; role: Role }
+export interface UtilisateurUpdateInput { nom: string; prenom: string; telephone?: string; role: Role; actif: boolean; motDePasse?: string }
+export interface ProfilUpdateInput { nom: string; prenom: string; telephone?: string; ancienMotDePasse?: string; nouveauMotDePasse?: string }
+export interface Variete { id: string; nom: string; description: string | null }
+export interface ParcelleDto { id?: string; nom: string; superficie: number; varieteId: string }
+export interface Verger {
+  id: string; nom: string; adresse: string; superficie: number; latitude: number | null; longitude: number | null;
+  statut: StatutVerger; agriculteurId: string; varieteDominanteId: string; parcelles: ParcelleDto[]; derniersReleves: ReleveRecent[];
+}
+export interface VergerInput {
+  nom: string; adresse: string; superficie: number; latitude: number; longitude: number;
+  varieteDominanteId: string; parcelles: ParcelleDto[];
+}
+export interface HistoriqueRecolte { statut: StatutRecolte; date: string; auteurId: string }
+export interface Recolte {
+  id: string; vergerId: string; agriculteurId: string; tourneeId: string | null; dateSouhaitee: string | null;
+  quantiteEstimee: number; quantiteRecoltee: number | null; urgente: boolean; alerteId: string | null;
+  statut: StatutRecolte; historiqueStatuts: HistoriqueRecolte[];
+}
+export interface RecolteInput { vergerId: string; dateSouhaitee?: string; quantiteEstimee: number; urgente: boolean }
+export interface Tournee {
+  id: string; dateDebut: string; dateFin: string | null; statut: StatutTournee; responsableCollecteId: string;
+  chefEquipeId: string; recolteIds: string[]; recoltes?: Recolte[];
+}
+export interface TourneeInput { dateDebut: string; dateFin?: string; chefEquipeId: string; recolteIds: string[] }
+export interface AvancementInput {
+  statut?: StatutTournee;
+  recoltes?: { recolteId: string; quantiteRecoltee?: number; statutVerger?: StatutVerger }[];
+}

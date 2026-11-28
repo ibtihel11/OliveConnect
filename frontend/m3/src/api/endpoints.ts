@@ -22,7 +22,7 @@ export const endpoints = {
   // Contrats documentés pour M1/M2, sans contrôleurs correspondants dans ce dépôt.
   m1: {
     login: '/api/auth/login', register: '/api/auth/register', me: '/api/utilisateurs/me', users: '/api/utilisateurs',
-    vergers: '/api/vergers', recoltes: '/api/recoltes', tournees: '/api/tournees',
+    vergers: '/api/vergers', recoltes: '/api/recoltes', tournees: '/api/tournees', varietes: '/api/varietes',
   },
   m2: { alertes: '/api/alertes', notifications: '/api/notifications' },
 } as const;
