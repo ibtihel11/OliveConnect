@@ -1,0 +1,180 @@
+# OliveConnect - tests M2 (alertes et notifications)
+# Mode d'emploi :
+#  1. Lance l'application (profil dev, port 8081).
+#  2. En haut de ce fichier, choisis l'environnement "dev" (liste déroulante "Run with"), puis clique sur la double flèche verte
+#     "Run all requests in file". Chaque requête affiche PASSED / FAILED dans l'onglet "Tests".
+#  3. Ids de démonstration : verger v1 appartient à u-agri1, v2 et v3 à u-agri2.
+
+
+# ===== 0. TOKENS =====
+
+### Token AGRICULTEUR u-agri1
+GET {{baseUrl}}/api/dev/token?userId=u-agri1&role=AGRICULTEUR
+
+> {% client.test("Token AGRICULTEUR u-agri1 -> 200", function() { client.assert(response.status === 200, "Attendu 200, reçu " + response.status); }); client.global.set("tokenAgri", response.body.token); %}
+
+### Token AGRICULTEUR u-agri2
+GET {{baseUrl}}/api/dev/token?userId=u-agri2&role=AGRICULTEUR
+
+> {% client.test("Token AGRICULTEUR u-agri2 -> 200", function() { client.assert(response.status === 200, "Attendu 200, reçu " + response.status); }); client.global.set("tokenAgri2", response.body.token); %}
+
+### Token RESPONSABLE_COLLECTE
+GET {{baseUrl}}/api/dev/token?userId=u-collecte&role=RESPONSABLE_COLLECTE
+
+> {% client.test("Token RESPONSABLE_COLLECTE -> 200", function() { client.assert(response.status === 200, "Attendu 200, reçu " + response.status); }); client.global.set("tokenCollecte", response.body.token); %}
+
+# ===== NOMINAUX =====
+
+### 1 Signaler une alerte
+POST {{baseUrl}}/api/alertes
+Authorization: Bearer {{tokenAgri}}
+Content-Type: application/json
+
+{"type":"MATURITE","description":"Olives mûres, prêtes à cueillir","vergerId":"v1","latitude":34.7406,"longitude":10.7603}
+
+> {% client.test("1 Signaler une alerte -> 201", function() { client.assert(response.status === 201, "Attendu 201, reçu " + response.status); }); client.global.set("alerteId", response.body.id); %}
+
+### 1b Signaler une 2e alerte
+POST {{baseUrl}}/api/alertes
+Authorization: Bearer {{tokenAgri}}
+Content-Type: application/json
+
+{"type":"MATURITE","description":"Olives mûres, prêtes à cueillir","vergerId":"v1","latitude":34.7406,"longitude":10.7603}
+
+> {% client.test("1b Signaler une 2e alerte -> 201", function() { client.assert(response.status === 201, "Attendu 201, reçu " + response.status); }); client.global.set("alerteId2", response.body.id); %}
+
+### 2 Mes alertes
+GET {{baseUrl}}/api/alertes/mes-alertes
+Authorization: Bearer {{tokenAgri}}
+
+> {% client.test("2 Mes alertes -> 200", function() { client.assert(response.status === 200, "Attendu 200, reçu " + response.status); }); %}
+
+### 3 Lister les alertes NOUVELLE
+GET {{baseUrl}}/api/alertes?statut=NOUVELLE&page=0&size=20
+Authorization: Bearer {{tokenCollecte}}
+
+> {% client.test("3 Lister les alertes NOUVELLE -> 200", function() { client.assert(response.status === 200, "Attendu 200, reçu " + response.status); }); %}
+
+### 4 Alertes proches 10 km de Sfax
+GET {{baseUrl}}/api/alertes/proches?lat=34.74&lng=10.76&rayon=10
+Authorization: Bearer {{tokenCollecte}}
+
+> {% client.test("4 Alertes proches 10 km de Sfax -> 200", function() { client.assert(response.status === 200, "Attendu 200, reçu " + response.status); }); %}
+
+### 5 Prendre en charge
+PATCH {{baseUrl}}/api/alertes/{{alerteId}}/prendre-en-charge
+Authorization: Bearer {{tokenCollecte}}
+
+> {% client.test("5 Prendre en charge -> 200", function() { client.assert(response.status === 200, "Attendu 200, reçu " + response.status); }); %}
+
+### 6 Resoudre
+PATCH {{baseUrl}}/api/alertes/{{alerteId}}/resoudre
+Authorization: Bearer {{tokenCollecte}}
+
+> {% client.test("6 Resoudre -> 200", function() { client.assert(response.status === 200, "Attendu 200, reçu " + response.status); }); %}
+
+### 7 Transformer en recolte urgente
+POST {{baseUrl}}/api/alertes/{{alerteId2}}/transformer-en-recolte
+Authorization: Bearer {{tokenCollecte}}
+
+> {% client.test("7 Transformer en recolte urgente -> 201", function() { client.assert(response.status === 201, "Attendu 201, reçu " + response.status); }); %}
+
+### 8 Mes notifications
+GET {{baseUrl}}/api/notifications
+Authorization: Bearer {{tokenAgri}}
+
+> {% client.test("8 Mes notifications -> 200", function() { client.assert(response.status === 200, "Attendu 200, reçu " + response.status); }); client.global.set("notifId", response.body.content[0].id); %}
+
+### 9 Compteur de non lues
+GET {{baseUrl}}/api/notifications/non-lues/count
+Authorization: Bearer {{tokenAgri}}
+
+> {% client.test("9 Compteur de non lues -> 200", function() { client.assert(response.status === 200, "Attendu 200, reçu " + response.status); }); %}
+
+### 10 Marquer lue
+PATCH {{baseUrl}}/api/notifications/{{notifId}}/lu
+Authorization: Bearer {{tokenAgri}}
+
+> {% client.test("10 Marquer lue -> 200", function() { client.assert(response.status === 200, "Attendu 200, reçu " + response.status); }); %}
+
+# ===== ALTERNATIFS =====
+
+### Latitude 95
+POST {{baseUrl}}/api/alertes
+Authorization: Bearer {{tokenAgri}}
+Content-Type: application/json
+
+{"type":"MATURITE","description":"Olives mûres, prêtes à cueillir","vergerId":"v1","latitude":95,"longitude":10.7603}
+
+> {% client.test("Latitude 95 -> 400", function() { client.assert(response.status === 400, "Attendu 400, reçu " + response.status); }); %}
+
+### Longitude -200
+POST {{baseUrl}}/api/alertes
+Authorization: Bearer {{tokenAgri}}
+Content-Type: application/json
+
+{"type":"MATURITE","description":"Olives mûres, prêtes à cueillir","vergerId":"v1","latitude":34.7406,"longitude":-200}
+
+> {% client.test("Longitude -200 -> 400", function() { client.assert(response.status === 400, "Attendu 400, reçu " + response.status); }); %}
+
+### Verger inexistant
+POST {{baseUrl}}/api/alertes
+Authorization: Bearer {{tokenAgri}}
+Content-Type: application/json
+
+{"type":"MATURITE","description":"Olives mûres, prêtes à cueillir","vergerId":"inconnu","latitude":34.7406,"longitude":10.7603}
+
+> {% client.test("Verger inexistant -> 404", function() { client.assert(response.status === 404, "Attendu 404, reçu " + response.status); }); %}
+
+### Verger d'un autre agriculteur
+POST {{baseUrl}}/api/alertes
+Authorization: Bearer {{tokenAgri}}
+Content-Type: application/json
+
+{"type":"MATURITE","description":"Olives mûres, prêtes à cueillir","vergerId":"v2","latitude":34.7406,"longitude":10.7603}
+
+> {% client.test("Verger d'un autre agriculteur -> 403", function() { client.assert(response.status === 403, "Attendu 403, reçu " + response.status); }); %}
+
+### Signaler avec le role RESPONSABLE_COLLECTE
+POST {{baseUrl}}/api/alertes
+Authorization: Bearer {{tokenCollecte}}
+Content-Type: application/json
+
+{"type":"MATURITE","description":"Olives mûres, prêtes à cueillir","vergerId":"v1","latitude":34.7406,"longitude":10.7603}
+
+> {% client.test("Signaler avec le role RESPONSABLE_COLLECTE -> 403", function() { client.assert(response.status === 403, "Attendu 403, reçu " + response.status); }); %}
+
+### Lister sans token
+GET {{baseUrl}}/api/alertes
+
+> {% client.test("Lister sans token -> 401", function() { client.assert(response.status === 401, "Attendu 401, reçu " + response.status); }); %}
+
+### Resoudre une alerte deja RESOLUE
+PATCH {{baseUrl}}/api/alertes/{{alerteId}}/resoudre
+Authorization: Bearer {{tokenCollecte}}
+
+> {% client.test("Resoudre une alerte deja RESOLUE -> 409", function() { client.assert(response.status === 409, "Attendu 409, reçu " + response.status); }); %}
+
+### Prendre en charge une alerte deja traitee
+PATCH {{baseUrl}}/api/alertes/{{alerteId}}/prendre-en-charge
+Authorization: Bearer {{tokenCollecte}}
+
+> {% client.test("Prendre en charge une alerte deja traitee -> 409", function() { client.assert(response.status === 409, "Attendu 409, reçu " + response.status); }); %}
+
+### Alerte inconnue
+PATCH {{baseUrl}}/api/alertes/inconnue/prendre-en-charge
+Authorization: Bearer {{tokenCollecte}}
+
+> {% client.test("Alerte inconnue -> 404", function() { client.assert(response.status === 404, "Attendu 404, reçu " + response.status); }); %}
+
+### Proches avec rayon 0
+GET {{baseUrl}}/api/alertes/proches?lat=34.74&lng=10.76&rayon=0
+Authorization: Bearer {{tokenCollecte}}
+
+> {% client.test("Proches avec rayon 0 -> 400", function() { client.assert(response.status === 400, "Attendu 400, reçu " + response.status); }); %}
+
+### Marquer lue la notification d'un autre
+PATCH {{baseUrl}}/api/notifications/{{notifId}}/lu
+Authorization: Bearer {{tokenAgri2}}
+
+> {% client.test("Marquer lue la notification d'un autre -> 403", function() { client.assert(response.status === 403, "Attendu 403, reçu " + response.status); }); %}
