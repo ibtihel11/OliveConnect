@@ -11,6 +11,7 @@ const groups:Group[]=[
     {label:'Vergers & parcelles',to:'/vergers',icon:'leaf',roles:['AGRICULTEUR','RESPONSABLE_COLLECTE','ADMINISTRATEUR']},
     {label:'Demandes de récolte',to:'/recoltes',icon:'calendar',roles:['AGRICULTEUR','RESPONSABLE_COLLECTE','CHEF_EQUIPE','ADMINISTRATEUR']},
     {label:'Tournées',to:'/tournees',icon:'arrows',roles:['RESPONSABLE_COLLECTE','CHEF_EQUIPE','ADMINISTRATEUR']},
+    {label:'Comptes & variétés',to:'/utilisateurs',icon:'people',roles:['ADMINISTRATEUR']},
   ]},
   {key:'m2',code:'M2',name:'Alertes',items:[
     {label:'Alertes agricoles',to:'/alertes',icon:'spark',roles:['AGRICULTEUR','RESPONSABLE_COLLECTE','CHEF_EQUIPE','ADMINISTRATEUR']},
