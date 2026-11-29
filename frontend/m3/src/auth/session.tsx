@@ -2,10 +2,11 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { configureTokenProvider } from '../api/client';
 import { apiRequest } from '../api/client';
 import { endpoints } from '../api/endpoints';
+import { m1Api } from '../api/m1';
 import type { Role } from '../api/types';
 
 type Session = { token: string; role: Role | null; subject: string | null };
-type SessionContextValue = Session & { setToken: (value: string) => void; clear: () => void; createDevToken: (userId: string, role: Role) => Promise<void> };
+type SessionContextValue = Session & { setToken: (value: string) => void; clear: () => void; createDevToken: (userId: string, role: Role) => Promise<void>; login: (email: string, motDePasse: string) => Promise<void> };
 const Context = createContext<SessionContextValue | null>(null);
 const storageKey = 'oliveconnect.jwt';
 const roles: Role[] = ['AGRICULTEUR','RESPONSABLE_COLLECTE','CHEF_EQUIPE','RESPONSABLE_LOGISTIQUE','RESPONSABLE_PRESSOIR','ADMINISTRATEUR'];
@@ -29,7 +30,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (!result?.token) throw new Error('Le serveur n’a pas retourné de jeton.');
     setToken(result.token);
   };
-  return <Context.Provider value={{ token, ...info, setToken, clear, createDevToken }}>{children}</Context.Provider>;
+  const login = async (email: string, motDePasse: string) => {
+    const result = await m1Api.login(email, motDePasse);
+    setToken(result.token);
+  };
+  return <Context.Provider value={{ token, ...info, setToken, clear, createDevToken, login }}>{children}</Context.Provider>;
 }
 export function useSession() { const value = useContext(Context); if (!value) throw new Error('SessionProvider manquant.'); return value; }
 export function hasRole(actual: Role | null, allowed: readonly Role[]) { return actual !== null && allowed.includes(actual); }
