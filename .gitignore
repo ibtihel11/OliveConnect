@@ -36,3 +36,7 @@ build/
 application-local.yml
 
 run.log 
+
+deploy/.env
+deploy/backups/ 
+deploy/verify-result.txt
