@@ -22,7 +22,7 @@ import java.util.List;
  * Les ids reprennent l'exemple du cadrage (t7, b3, p1).
  */
 @Component
-@Profile("dev")
+@Profile({"dev", "demo"})
 @ConditionalOnProperty(name = "oliveconnect.seed.enabled", havingValue = "true", matchIfMissing = true)
 @Slf4j
 public class DevDataSeeder implements CommandLineRunner {

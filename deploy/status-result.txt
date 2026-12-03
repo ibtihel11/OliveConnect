@@ -1,0 +1,28 @@
+NAME                     IMAGE                  COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+oliveconnect-backend-1   oliveconnect-backend   "java -jar /app/app.ÔÇª"   backend   37 minutes ago   Up 37 minutes (healthy)   8080/tcp
+oliveconnect-backup-1    mongo:7                "/bin/sh /backup.sh"     backup    48 minutes ago   Up 48 minutes             27017/tcp
+oliveconnect-mongo-1     mongo:7                "docker-entrypoint.sÔÇª"   mongo     48 minutes ago   Up 48 minutes (healthy)   27017/tcp
+oliveconnect-nginx-1     oliveconnect-nginx     "/docker-entrypoint.ÔÇª"   nginx     48 minutes ago   Up 37 minutes (healthy)   0.0.0.0:8088->80/tcp, [::]:8088->80/tcp, 0.0.0.0:8443->443/tcp, [::]:8443->443/tcp
+NAME                     CPU %     MEM USAGE / LIMIT     NET I/O
+oliveconnect-backend-1   0.23%     222.1MiB / 768MiB     548kB / 461kB
+oliveconnect-nginx-1     0.00%     11.62MiB / 9.535GiB   368kB / 11.8MB
+oliveconnect-backup-1    0.00%     684KiB / 9.535GiB     6.95kB / 4.45kB
+oliveconnect-mongo-1     0.82%     181.9MiB / 9.535GiB   481kB / 605kB
+{"groups":["liveness","readiness"],"status":"UP"}
+Active connections: 1 
+server accepts handled requests
+ 307 307 348 
+Reading: 0 Writing: 1 Waiting: 0 
+cache=HIT 11
+cache=MISS 12
+cache=EXPIRED 5
+cache=STALE 0
+cache=BYPASS 0
+429      42
+5xx      1
+2026-12-02T12:39:51.646Z  WARN 1 --- [OliveConnect] [           main] .s.a.UserDetailsServiceAutoConfiguration : 
+
+Name                                    Taille(Ko) LastWriteTime
+----                                    ---------- -------------
+oliveconnect-20261202-122900.archive.gz       0,10 02/12/2026 13:29:00
+
