@@ -1,0 +1,62 @@
+apiVersion: 2023-05-01
+location: switzerlandnorth
+name: oliveconnect
+type: Microsoft.ContainerInstance/containerGroups
+properties:
+  osType: Linux
+  restartPolicy: Always
+  ipAddress:
+    type: Public
+    dnsNameLabel: oliveconnect-ibtihel
+    ports:
+      - protocol: tcp
+        port: 80
+      - protocol: tcp
+        port: 443
+  volumes:
+    - name: mongodata
+      emptyDir: {}
+  containers:
+    - name: mongo
+      properties:
+        image: ibtihel11/oliveconnect-mongo:${TAG}
+        resources:
+          requests: { cpu: 0.5, memoryInGB: 1.0 }
+        volumeMounts:
+          - { name: mongodata, mountPath: /data/db }
+        environmentVariables:
+          - { name: MONGO_INITDB_ROOT_USERNAME, value: root }
+          - { name: MONGO_INITDB_ROOT_PASSWORD, secureValue: "${MONGO_ROOT_PW}" }
+          - { name: MONGO_APP_DB, value: oliveconnect }
+          - { name: MONGO_APP_USER, value: oliveapp }
+          - { name: MONGO_APP_PASSWORD, secureValue: "${MONGO_APP_PW}" }
+    - name: backend
+      properties:
+        image: ibtihel11/oliveconnect-backend:${TAG}
+        resources:
+          requests: { cpu: 1.0, memoryInGB: 2.0 }
+        environmentVariables:
+          - { name: SPRING_PROFILES_ACTIVE, value: demo }
+          - { name: SERVER_PORT, value: "8080" }
+          - { name: SERVER_FORWARD_HEADERS_STRATEGY, value: framework }
+          - { name: SPRING_MONGODB_URI, secureValue: "mongodb://oliveapp:${MONGO_APP_PW}@127.0.0.1:27017/oliveconnect?authSource=oliveconnect" }
+          - { name: OLIVECONNECT_JWT_SECRET, secureValue: "${JWT_SECRET}" }
+          - { name: OLIVECONNECT_CORS_ALLOWED_ORIGINS, value: "https://oliveconnect-ibtihel.switzerlandnorth.azurecontainer.io" }
+          - { name: OLIVECONNECT_SIMULATION_ENABLED, value: "true" }
+          - { name: JAVA_TOOL_OPTIONS, value: "-XX:MaxRAMPercentage=75" }
+    - name: nginx
+      properties:
+        image: ibtihel11/oliveconnect-nginx:${TAG}
+        resources:
+          requests: { cpu: 0.5, memoryInGB: 0.5 }
+        ports:
+          - { port: 80 }
+          - { port: 443 }
+        environmentVariables:
+          - { name: PUBLIC_URL, value: "https://oliveconnect-ibtihel.switzerlandnorth.azurecontainer.io" }
+          - { name: PUBLIC_HOST, value: "oliveconnect-ibtihel.switzerlandnorth.azurecontainer.io" }
+          - { name: BACKEND_HOST, value: "127.0.0.1" }
+          - { name: API_RATE, value: 20r/s }
+          - { name: API_BURST, value: "40" }
+          - { name: AUTH_RATE, value: 5r/m }
+          - { name: CONN_LIMIT, value: "200" }

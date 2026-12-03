@@ -33,31 +33,6 @@ Le frontend est compilé dans l'image Nginx (étape `node` du Dockerfile) et app
 - Docker Desktop (Windows) démarré, PowerShell 7.
 - Ports **80 et 443** libres (sinon : `HTTP_PORT=8080` / `HTTPS_PORT=8443` et `PUBLIC_URL=https://localhost:8443` dans `.env`).
 - **Arrêter** l'application et MongoDB lancés en local pour les tests (le port 8080 doit être libre/fermé pour la vérification).
-
-## 3. Installation
-
-1. Copier ce dossier `deploy/` à la racine du dépôt, ainsi que `.dockerignore` (racine).
-2. Ajouter à `.gitignore` (racine) :
-   ```
-   deploy/.env
-   deploy/backups/
-   deploy/verify-result.txt
-   ```
-3. Dans `src/main/java/tn/oliveconnect/m4_carte/seed/DevDataSeeder.java`, remplacer `@Profile("dev")` par
-   `@Profile({"dev", "demo"})` : le profil `demo` charge les données de démonstration sans exposer l'endpoint de jeton de test.
-4. Configuration :
-   ```powershell
-   cd deploy
-   Copy-Item .env.example .env
-   notepad .env        # changer les mots de passe et la clé JWT
-   ```
-5. Construction et démarrage (la première fois : plusieurs minutes) :
-   ```powershell
-   docker compose up -d --build
-   docker compose ps          # attendre que tous les services soient "healthy"
-   ```
-6. Ouvrir **https://localhost** (le navigateur signale le certificat auto-signé : « Paramètres avancés » → continuer).
-
 ## 4. Commandes utiles
 
 ```powershell
