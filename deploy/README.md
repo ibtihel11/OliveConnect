@@ -4,6 +4,10 @@ Déploiement local complet : **frontend React + API Spring Boot + MongoDB**, der
 Une seule commande lance l'ensemble. Ce dossier contient toutes les configurations demandées pour le rapport
 d'« Administration et sécurité des serveurs Web ».
 
+```powershell
+docker compose up -d --build
+```
+
 ## 1. Architecture
 
 ```
@@ -113,3 +117,30 @@ docker compose down -v                        # tout supprimer, données compris
 - HSTS volontairement court (`max-age=300`) ; à porter à un an en production.
 - Pas de répartition de charge ni de haute disponibilité (un seul exemplaire de chaque service).
 - Les sauvegardes sont stockées sur la même machine : en production, les copier ailleurs.
+
+## Azure deployment (ACI)
+
+Live URL: https://oliveconnect-ibtihel.switzerlandnorth.azurecontainer.io
+(self-signed certificate: accept the browser warning)
+
+Resource group: `oliveconnect-rg`, container group: `oliveconnect`
+
+### Save money: stop when not in use
+```powershell
+az container stop  -g oliveconnect-rg -n oliveconnect
+az container start -g oliveconnect-rg -n oliveconnect   # wait 1-2 min
+```
+Check: `curl -sk https://oliveconnect-ibtihel.switzerlandnorth.azurecontainer.io/actuator/health`
+
+Mongo uses `emptyDir`: data is reset on every stop/start or redeploy
+(demo profile reseeds sample data).
+
+### CI/CD
+Push to `main` runs GitHub Actions: build, push images to Docker Hub
+(tag = commit SHA), then redeploy to ACI. A push also restarts the group,
+so stop it afterwards if you don't need it running.
+Manual run: GitHub > Actions > CI/CD > Run workflow.
+
+### Required GitHub secrets
+AZURE_CREDENTIALS, DOCKERHUB_USERNAME, DOCKERHUB_TOKEN,
+MONGO_ROOT_PW, MONGO_APP_PW, JWT_SECRET

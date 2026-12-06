@@ -1,0 +1,122 @@
+@startuml OliveConnect_UseCase
+top to bottom direction
+skinparam shadowing false
+skinparam dpi 200
+skinparam actorStyle awesome
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam ArrowThickness 1.5
+skinparam ArrowColor #444444
+skinparam titleFontSize 24
+skinparam nodesep 35
+skinparam ranksep 90
+skinparam usecase {
+  BorderColor #444444
+  BorderThickness 1.5
+  FontSize 15
+}
+skinparam rectangle {
+  BorderColor #666666
+  BorderThickness 2
+}
+skinparam legend {
+  BackgroundColor #FFFFFF
+  BorderColor #666666
+  FontSize 15
+}
+
+title OliveConnect: Diagramme de cas d'utilisation général
+
+' ===== Rangée 1 : acteurs du haut =====
+actor "Agriculteur" as A
+actor "Responsable\nde collecte" as RC
+actor "Administrateur" as ADM
+A -[hidden]right- RC
+RC -[hidden]right- ADM
+
+rectangle "OliveConnect" {
+
+  ' ===== Rangée 2 : cas d'utilisation M1, M2, M4 (haut) =====
+  usecase "Signaler\nune alerte" as SIG #FBE1BE
+  usecase "Gérer mes\nvergers" as VERG #DDEFD5
+  usecase "Déclarer\nune récolte" as DECL #DDEFD5
+  usecase "Traiter\nune alerte" as TRAIT #FBE1BE
+  usecase "Transformer en\nrécolte urgente" as URG #FBE1BE
+  usecase "Valider\nune récolte" as VALID #DDEFD5
+  usecase "Planifier\nune tournée" as PLAN #DDEFD5
+  usecase "Consulter carte et\ntableau de bord" as DASH #C8EBEB
+  usecase "Gérer comptes\net rôles" as COMPTES #DDEFD5
+
+  SIG -[hidden]right- VERG
+  VERG -[hidden]right- DECL
+  DECL -[hidden]right- TRAIT
+  TRAIT -[hidden]right- URG
+  URG -[hidden]right- VALID
+  VALID -[hidden]right- PLAN
+  PLAN -[hidden]right- DASH
+  DASH -[hidden]right- COMPTES
+
+  ' ===== Rangée 3 : cas d'utilisation M3, M1, M4 (bas) =====
+  usecase "Gérer les\nressources" as RES #E0D3F2
+  usecase "Affecter les\nressources" as AFF #E0D3F2
+  usecase "Suivre\nl'avancement" as AVANC #DDEFD5
+  usecase "Enregistrer\nune réception" as RECEP #C8EBEB
+  usecase "Alimenter les\ndonnées" as DATA #C8EBEB
+  usecase "Consulter la\ncarte publique" as PUB #C8EBEB
+
+  RES -[hidden]right- AFF
+  AFF -[hidden]right- AVANC
+  AVANC -[hidden]right- RECEP
+  RECEP -[hidden]right- DATA
+  DATA -[hidden]right- PUB
+
+  ' Rangée 2 au-dessus de la rangée 3 (sans lien visible)
+  VERG -[hidden]down- RES
+  DECL -[hidden]down- AFF
+}
+
+' ===== Rangée 4 : acteurs du bas =====
+actor "Responsable\nlogistique" as RL
+actor "Chef d'équipe" as CE
+actor "Responsable\ndu pressoir" as RP
+actor "Systèmes externes\n(météo, capteurs,\nimport, pressoir)" as SYS <<système>>
+actor "Visiteur" as V
+RL -[hidden]right- CE
+CE -[hidden]right- RP
+RP -[hidden]right- SYS
+SYS -[hidden]right- V
+
+' ===== Associations du haut =====
+A   -down-> SIG
+A   -down-> VERG
+A   -down-> DECL
+
+RC  -down-> TRAIT
+RC  -down-> VALID
+RC  -down-> PLAN
+RC  -down-> DASH
+
+ADM -down-> DASH
+ADM -down-> COMPTES
+
+' ===== Associations du bas =====
+RL  -up-> RES
+RL  -up-> AFF
+CE  -up-> AVANC
+RP  -up-> RECEP
+SYS -up-> DATA
+V   -up-> PUB
+
+' ===== Relation entre cas d'utilisation =====
+URG .left.> TRAIT : <<extend>>
+
+' ===== Légende colorée =====
+legend right
+  |= Modules |
+  |<#DDEFD5> <b>M1</b> - Vergers et collectes      |
+  |<#FBE1BE> <b>M2</b> - Alertes et notifications  |
+  |<#E0D3F2> <b>M3</b> - Ressources                |
+  |<#C8EBEB> <b>M4</b> - Pressoir, carte et données|
+ endlegend
+
+@enduml

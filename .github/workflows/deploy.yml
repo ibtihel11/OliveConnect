@@ -40,6 +40,7 @@ jobs:
           file: ${{ matrix.file }}
           push: true
           tags: ibtihel11/oliveconnect-${{ matrix.name }}:${{ github.sha }}
+          build-args: ${{ matrix.name == 'nginx' && 'VITE_API_BASE_URL=https://oliveconnect-ibtihel.switzerlandnorth.azurecontainer.io' || '' }}
 
   deploy:
     needs: build-push
