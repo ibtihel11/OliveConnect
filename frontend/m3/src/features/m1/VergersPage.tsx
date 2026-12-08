@@ -68,7 +68,7 @@ export function VergersPage() {
   }
 
   return <div className="page-enter">
-    <PageTitle kicker="M1 · GESTION DES COLLECTES" title="Vergers & parcelles" description={isFarmer ? 'Vos exploitations, leurs parcelles et leur variété d’olives.' : 'Tous les vergers de la coopérative (lecture seule).'} action={isFarmer ? <Button onClick={openCreate} disabled={varietes.length === 0}>Ajouter un verger</Button> : undefined} />
+    <PageTitle title="Vergers & parcelles" action={isFarmer ? <Button onClick={openCreate} disabled={varietes.length === 0}>Ajouter un verger</Button> : undefined} />
     {isFarmer && varietes.length === 0 && !loading ? <div className="notice"><strong>Aucune variété disponible.</strong><span>L’administrateur doit d’abord créer le référentiel des variétés d’olives.</span></div> : null}
     {error ? <ErrorNotice error={error} /> : null}
     {success ? <SuccessNotice>{success}</SuccessNotice> : null}
@@ -103,7 +103,7 @@ export function VergersPage() {
       {loading ? <Loading /> : rows.length === 0 ? <Empty>{isFarmer ? 'Aucun verger enregistré pour le moment.' : undefined}</Empty> : <div className="table-wrap"><table className="data-table">
         <thead><tr><th>Nom</th><th>Adresse</th><th>Superficie (ha)</th><th>Variété</th><th>Parcelles</th><th>Maturité</th><th>Statut</th>{isFarmer && <th>Actions</th>}</tr></thead>
         <tbody>{rows.map(v => {
-          const dernier = v.derniersReleves[v.derniersReleves.length - 1];
+          const dernier = [...v.derniersReleves].sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
           return <tr key={v.id}>
             <td><strong>{v.nom}</strong></td><td>{v.adresse}</td><td>{v.superficie}</td><td>{varieteNom(v.varieteDominanteId)}</td>
             <td>{v.parcelles.length}</td><td>{dernier ? `${dernier.niveauMaturite} %` : '—'}</td><td><StatutBadge statut={v.statut} /></td>

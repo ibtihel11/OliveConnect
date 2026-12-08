@@ -98,7 +98,7 @@ export function TourneesPage() {
   const editable = detail && (detail.statut === 'PLANIFIEE' || detail.statut === 'EN_COURS');
 
   return <div className="page-enter">
-    <PageTitle kicker="M1 · GESTION DES COLLECTES" title="Tournées de collecte" description={isChief ? 'Vos tournées : démarrez, saisissez les quantités récoltées et terminez.' : 'Constituez les tournées à partir des récoltes validées ; les urgentes passent en tête.'} action={isManager ? <Button onClick={() => void openCompose()}>Composer une tournée</Button> : undefined} />
+    <PageTitle title="Tournées de collecte" action={isManager ? <Button onClick={() => void openCompose()}>Composer une tournée</Button> : undefined} />
     {error ? <ErrorNotice error={error} /> : null}
     {success ? <SuccessNotice>{success}</SuccessNotice> : null}
 
@@ -146,7 +146,6 @@ export function TourneesPage() {
         {mine && detail.statut === 'EN_COURS' && <><Button variant="secondary" onClick={() => void progress(detail, false)}>Enregistrer l’avancement</Button><Button onClick={() => void progress(detail, true)}>Terminer la tournée</Button></>}
         {isManager && detail.statut === 'PLANIFIEE' && <Button variant="secondary" onClick={() => void cancel(detail)}>Annuler la tournée</Button>}
       </div>
-      {mine && detail.statut === 'EN_COURS' && <p className="subtle-note">Pour terminer, chaque récolte doit avoir une quantité récoltée. Sans choix, le verger passe automatiquement à RECOLTE_TERMINEE.</p>}
     </Card>}
   </div>;
 }

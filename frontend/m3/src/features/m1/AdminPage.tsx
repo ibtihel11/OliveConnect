@@ -56,7 +56,7 @@ export function AdminPage() {
   }
 
   return <div className="page-enter">
-    <PageTitle kicker="M1 · ADMINISTRATION" title="Comptes & variétés" description="Création des comptes du personnel, gestion des droits et référentiel des variétés d’olives." action={<Button onClick={openCreate}>Créer un compte</Button>} />
+    <PageTitle title="Comptes & variétés" action={<Button onClick={openCreate}>Créer un compte</Button>} />
     {error ? <ErrorNotice error={error} /> : null}
     {success ? <SuccessNotice>{success}</SuccessNotice> : null}
 
