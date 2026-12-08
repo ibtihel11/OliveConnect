@@ -18,7 +18,6 @@ export const endpoints = {
   remplissageBennes: '/api/dashboard/remplissage-bennes',
   pressoirs: '/api/pressoirs',
   receptions: '/api/receptions',
-  devToken: '/api/dev/token',
   // Contrats documentés pour M1/M2, sans contrôleurs correspondants dans ce dépôt.
   m1: {
     login: '/api/auth/login', register: '/api/auth/register', me: '/api/utilisateurs/me', users: '/api/utilisateurs',

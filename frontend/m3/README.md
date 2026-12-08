@@ -1,51 +1,60 @@
-# OliveConnect · application frontend commune
+# OliveConnect · Frontend
 
-Application React, TypeScript et Vite pour les parcours M1, M2, M3 et M4. Le projet reste dans `frontend/m3/` pour conserver l’environnement déjà installé; l’interface est désormais commune aux quatre modules.
+Application React + TypeScript + Vite commune aux quatre modules (M1 collectes, M2 alertes, M3 ressources, M4 carte et pressoir), reliée à l'API Spring Boot.
 
 ## Démarrer
 
 ```bash
 npm install
-npm run dev
+npm run dev        # http://localhost:5173
 ```
 
-Vite sert l’application sur `http://localhost:5173`. Le backend local est défini par `VITE_API_BASE_URL` dans `.env.local` et vaut `http://localhost:8099` par défaut.
+Le backend doit tourner (Spring Boot + MongoDB). L'URL de l'API se règle dans `.env` :
 
-## Architecture
+```
+VITE_API_BASE_URL=http://localhost:8099
+```
 
-- `src/app` : routes partagées.
-- `src/auth` : session JWT, rôle décodé à titre indicatif et visibilité des fonctions.
-- `src/api` : client HTTP central, types DTO, endpoints et services séparés par module.
-- `src/components/layout` et `src/components/ui` : shell commun et composants visuels.
-- `src/features/m1m2` : parcours préparés selon les documents; formulaires/actions désactivés tant que le backend manque.
-- `src/features/m3` : CRUD, disponibilité, affectations, calendrier, stocks bas et import.
-- `src/features/m4` : carte, indicateurs, pressoir et réceptions.
-- `src/styles` : identité visuelle et adaptations responsive.
+Redémarrez `npm run dev` après toute modification de `.env`.
+Les comptes de connexion sont décrits dans `GUIDE-UTILISATEURS.md` (script `creer-comptes.js` pour les créer en base).
 
-## Contrats et état d’intégration
-
-M3 et M4 appellent les contrôleurs présents dans ce dépôt via `src/api/m3.ts` et `src/api/m4.ts`. Les réponses paginées suivent le format DTO défini côté serveur. Les erreurs sont présentées avec leur code HTTP.
-
-Les services `src/api/m1.ts` et `src/api/m2.ts` sont préparés à partir des routes du cahier des charges. Aucun contrôleur M1/M2 n’est actuellement présent dans le backend; leurs pages affichent les formulaires, filtres, états de cycle de vie et tableaux prévus, avec actions désactivées et sans fausses données.
-
-La connexion commune `/api/auth/login` est documentée mais n’est pas implémentée par le backend. Dans **Connexion sécurisée**, l’utilisateur peut fournir un JWT déjà émis par son environnement. Il est conservé localement dans le navigateur. Le rôle extrait du claim JWT ne sert qu’à adapter les menus; Spring Security garde le contrôle d’accès final.
-
-Le formulaire de jeton de développement utilise l’endpoint réel `/api/dev/token` uniquement lorsque `VITE_ENABLE_DEV_TOKEN_LOGIN=true` et que le backend Spring démarre sous le profil `dev`. Cette option est désactivée par défaut dans `.env.example`.
-
-## Fonctionnalités branchées
-
-- M3 : listes paginées et CRUD de ressources, recherche par période, création/suppression des affectations, calendrier interne, seuils de stock bas, import multipart JSON/CSV et rapport des erreurs.
-- M4 : carte publique ou complète (`/api/public/carte`, `/api/carte/vergers`), indicateurs protégés par rôle, gestion du pressoir et réceptions. Les fonds cartographiques utilisent les tuiles OpenStreetMap avec attribution; les marqueurs utilisent les coordonnées reçues de M4.
-- Le port backend reste `8099`; aucune configuration Java n’est modifiée par ce frontend.
-
-## Rôles
-
-Les menus reflètent les rôles observés dans `@PreAuthorize` et les documents. Cette présentation ne remplace jamais les vérifications du serveur. Les écrans M1/M2 sont des préparations contractuelles, pas des opérations simulées.
-
-## Vérification
+## Vérifier
 
 ```bash
-npm run build
+npx tsc --noEmit   # types
+npm run build      # build de production
 ```
 
-Le build TypeScript s’exécute avant le bundle Vite.
+## Structure
+
+| Dossier | Contenu |
+|---|---|
+| `src/app` | Routes protégées par rôle |
+| `src/auth` | Session JWT, redirection par rôle, routes protégées |
+| `src/api` | Client HTTP, types et services par module (`m1.ts` à `m4.ts`) |
+| `src/components` | Menu, en-tête, composants communs |
+| `src/features/home` | Page d'accueil visiteur |
+| `src/features/auth` | Connexion et inscription |
+| `src/features/m1` | Vergers, récoltes, tournées, comptes et variétés |
+| `src/features/m2` | Alertes, notifications, cloche |
+| `src/features/m3` | Ressources, disponibilités, affectations, calendrier, stocks, import |
+| `src/features/m4` | Carte, indicateurs, pressoir et réceptions |
+| `src/features/help` | Aide contextuelle et visite guidée |
+
+## Qui voit quoi
+
+| Rôle | Page d'accueil | Écrans |
+|---|---|---|
+| Visiteur | Accueil public | Carte publique |
+| Agriculteur | Vergers | Vergers, récoltes, alertes, notifications, carte |
+| Responsable de collecte | Récoltes | Récoltes, tournées, alertes, disponibilités, affectations, indicateurs |
+| Chef d'équipe | Tournées | Tournées, récoltes, alertes (lecture), notifications |
+| Responsable logistique | Ouvriers | Ressources, disponibilités, affectations, calendrier, stocks, import |
+| Responsable du pressoir | Pressoir | Pressoir, réceptions |
+| Administrateur | Comptes | Comptes, variétés, indicateurs |
+
+Le rôle lu dans le JWT sert uniquement à adapter les menus : chaque appel reste validé par Spring Security.
+
+## Notifications
+
+Le front n'indique jamais le destinataire : `GET /api/notifications` renvoie uniquement les notifications de l'utilisateur identifié par le JWT. La cloche interroge le serveur toutes les 15 secondes et un bandeau signale toute nouvelle notification.

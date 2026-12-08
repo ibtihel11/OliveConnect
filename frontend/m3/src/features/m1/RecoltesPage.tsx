@@ -63,7 +63,7 @@ export function RecoltesPage() {
   }
 
   return <div className="page-enter">
-    <PageTitle kicker="M1 · GESTION DES COLLECTES" title="Demandes de récolte" description={isFarmer ? 'Déclarez vos récoltes (planifiées ou urgentes) et suivez-les jusqu’à la fin de la collecte.' : 'Demandes des agriculteurs, de la validation à la fin de collecte. Les urgentes passent en premier.'} action={isFarmer ? <Button onClick={openCreate} disabled={vergers.length === 0}>Déclarer une récolte</Button> : undefined} />
+    <PageTitle title="Demandes de récolte" action={isFarmer ? <Button onClick={openCreate} disabled={vergers.length === 0}>Déclarer une récolte</Button> : undefined} />
     {isFarmer && vergers.length === 0 && !loading ? <div className="notice"><strong>Aucun verger.</strong><span>Enregistrez d’abord un verger pour pouvoir déclarer une récolte.</span></div> : null}
     {error ? <ErrorNotice error={error} /> : null}
     {success ? <SuccessNotice>{success}</SuccessNotice> : null}
@@ -86,7 +86,7 @@ export function RecoltesPage() {
       {loading ? <Loading /> : rows.length === 0 ? <Empty /> : <div className="table-wrap"><table className="data-table">
         <thead><tr><th>Verger</th><th>Date souhaitée</th><th>Estimé (kg)</th><th>Récolté (kg)</th><th>Type</th><th>Statut</th><th>Actions</th></tr></thead>
         <tbody>{rows.map(r => <tr key={r.id}>
-          <td><strong>{vergerNom(r.vergerId)}</strong></td><td>{fmtDate(r.dateSouhaitee)}</td><td>{r.quantiteEstimee}</td><td>{r.quantiteRecoltee ?? '—'}</td>
+          <td><strong>{vergerNom(r.vergerId)}</strong></td><td>{fmtDate(r.dateSouhaitee)}</td><td>{r.quantiteEstimee ?? '—'}</td><td>{r.quantiteRecoltee ?? '—'}</td>
           <td>{r.urgente ? <Badge tone="negative">URGENTE</Badge> : <Badge>NORMALE</Badge>}</td><td><StatutBadge statut={r.statut} /></td>
           <td className="row-actions">
             <button onClick={() => setSelected(r)}>Historique</button>
@@ -102,7 +102,7 @@ export function RecoltesPage() {
     <Card className="workflow-card">
       <span className="eyebrow eyebrow-dark">CYCLE DE VIE</span>
       <div className="workflow-steps">{WORKFLOW.map((s, i) => <div key={s}><span>{String(i + 1).padStart(2, '0')}</span><strong>{s}</strong></div>)}</div>
-      <p className="subtle-note">Une demande peut être annulée par l’agriculteur tant que la tournée n’a pas démarré.</p>
+      
       {selected && <div className="history-table"><h3>Historique · {vergerNom(selected.vergerId)}</h3><div className="table-wrap"><table className="data-table"><thead><tr><th>Date</th><th>Statut</th><th>Auteur</th></tr></thead><tbody>
         {selected.historiqueStatuts.map((h, i) => <tr key={i}><td>{fmtDateTime(h.date)}</td><td><StatutBadge statut={h.statut} /></td><td><code>{h.auteurId}</code></td></tr>)}
       </tbody></table></div></div>}

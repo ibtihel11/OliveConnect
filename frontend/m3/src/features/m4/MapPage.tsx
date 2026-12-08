@@ -1,9 +1,11 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { m4Api } from '../../api/m4';
 import type { VergerCarte, VergerCartePublique } from '../../api/types';
 import { useSession } from '../../auth/session';
 import { Card } from '../../components/ui/Primitives';
 import { Empty, ErrorNotice, Loading, PageTitle } from '../common/states';
+
+const tone = (n: number | null) => (n === null ? '#9a9a8c' : n >= 75 ? '#526b36' : n >= 40 ? '#c9a227' : '#b5543a');
 
 type Verger = VergerCartePublique | VergerCarte;
 
@@ -24,7 +26,7 @@ export function MapPage(){
   const points=geo.points;
   const point=points.find(v=>v.id===selected);
   return <div className="page-enter">
-    <PageTitle kicker="OBSERVATION DU TERRITOIRE" title="Carte des vergers" description={token?'Vue complète des vergers et derniers relevés M4.':'Vue publique : localisation, maturité et type d’olives.'}/>
+    <PageTitle title="Carte des vergers"/>
     {error?<ErrorNotice error={error}/>:null}
     <Card className="map-card">
       <div className="map-filters">
@@ -36,12 +38,13 @@ export function MapPage(){
       {loading?<Loading/>:points.length===0?<Empty>Aucun verger ne correspond aux filtres.</Empty>:<div className="map-viewport">
         <svg className="orchard-map" viewBox="0 0 1000 700" role="img" aria-label="Carte interactive des vergers OliveConnect">
           <rect width="1000" height="700" fill="#e5eadb"/>{geo.tiles.map(tile=><image key={`${tile.x}-${tile.y}`} x={tile.left} y={tile.top} width="256" height="256" href={`https://tile.openstreetmap.org/${zoom}/${tile.x}/${tile.y}.png`} preserveAspectRatio="none"/>)}
-          {points.map(p=><g key={p.id} className={`map-point ${selected===p.id?'selected':''}`} onClick={()=>setSelected(selected===p.id?null:p.id)} role="button" tabIndex={0} onKeyDown={e=>e.key==='Enter'&&setSelected(p.id)}><circle cx={p.x} cy={p.y} r="17" className="map-point-halo"/><circle cx={p.x} cy={p.y} r="8" className="map-point-dot"/><circle cx={p.x} cy={p.y} r="3" fill="#fff"/><title>{p.nom} · {p.latitude.toFixed(4)}, {p.longitude.toFixed(4)}</title></g>)}
+          {points.map(p=><g key={p.id} className={`map-point ${selected===p.id?'selected':''}`} onClick={()=>setSelected(selected===p.id?null:p.id)} role="button" tabIndex={0} onKeyDown={e=>e.key==='Enter'&&setSelected(p.id)}><circle cx={p.x} cy={p.y} r="17" className="map-point-halo"/><circle cx={p.x} cy={p.y} r="8" className="map-point-dot" style={{fill:tone(p.niveauMaturite)}}/><circle cx={p.x} cy={p.y} r="3" fill="#fff"/><title>{p.nom} · {p.latitude.toFixed(4)}, {p.longitude.toFixed(4)}</title></g>)}
         </svg>
         {point&&<MapPopup point={point} onClose={()=>setSelected(null)}/>}
       </div>}
     </Card>
-    <p className="subtle-note">Carte OpenStreetMap avec coordonnées réelles renvoyées par M4. Les filtres portent sur les mêmes champs API; aucun verger de démonstration n’est ajouté. © OpenStreetMap contributors.</p>
+    {!loading&&filtered.length>0&&<div className="home-vergers map-list">{filtered.map(v=><button type="button" key={v.id} className={`home-verger${selected===v.id?' is-selected':''}`} onClick={()=>setSelected(v.id)}><strong>{v.nom}</strong><span>{v.typeOlives??'Variété non renseignée'}</span><span className="maturity-bar" aria-hidden="true"><i style={{width:`${Math.min(100,Math.max(0,v.niveauMaturite??0))}%`,background:tone(v.niveauMaturite)}}/></span><span>Maturité : {v.niveauMaturite===null?'non relevée':`${Math.round(v.niveauMaturite)} %`}</span></button>)}</div>}
+    <p className="map-credit">© contributeurs OpenStreetMap</p>
   </div>;
 }
 

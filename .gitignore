@@ -1,3 +1,4 @@
+
 HELP.md
 target/
 .mvn/wrapper/maven-wrapper.jar
@@ -35,4 +36,9 @@ build/
 # Local application configuration
 application-local.yml
 
-run.log 
+run.log
+
+# Environment variables (sensitive information)
+.env
+.env.*
+!.env.example

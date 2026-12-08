@@ -8,8 +8,7 @@ export function AppShell(){
     <div className="main-column">
       <Header/>
       <main className="main-content"><Outlet/></main>
-      <footer className="page-footer"><LinkBrand/> <span>Une même récolte, quatre regards complémentaires</span></footer>
+      <footer className="page-footer"><span className="footer-brand">OLIVECONNECT <i>·</i> COOPÉRATIVE OLÉICOLE DE SFAX</span><span>© 2026</span></footer>
     </div>
   </div>;
 }
-function LinkBrand(){return <span className="footer-brand">OLIVECONNECT <i>·</i> AGRICULTURE MÉDITERRANÉENNE</span>}
