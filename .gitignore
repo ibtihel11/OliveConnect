@@ -40,3 +40,5 @@ run.log
 deploy/.env
 deploy/backups/ 
 deploy/verify-result.txt
+
+frontend/m3/.env
