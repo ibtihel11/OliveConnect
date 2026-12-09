@@ -7,8 +7,7 @@ RUN npm ci
 COPY frontend/m3/ ./
 # Le frontend appelle l'API sur la même origine que la page (via Nginx)
 ARG VITE_API_BASE_URL=https://localhost
-ENV VITE_API_BASE_URL=$VITE_API_BASE_URL \
-    VITE_ENABLE_DEV_TOKEN_LOGIN=false
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 RUN npm run build
 
 # --- Etape 2 : Nginx (reverse proxy + fichiers statiques)
