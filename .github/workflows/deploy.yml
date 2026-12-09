@@ -62,4 +62,4 @@ jobs:
       - name: Smoke test
         run: |
           sleep 90
-          curl -skf https://oliveconnect-ibtihel.switzerlandnorth.azurecontainer.io/actuator/health
+          curl -skf https://oliveconnect-ibtihel.switzerlandnorth.azurecontainer.io/api/public/carte
