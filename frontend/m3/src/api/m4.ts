@@ -3,7 +3,6 @@ import { endpoints } from './endpoints';
 import type { DelaisDashboard, Page, Pressoir, PressoirInput, Reception, ReceptionInput, RendementVerger, RemplissageBennes, VergerCarte, VergerCartePublique } from './types';
 
 export const m4Api = {
-  pressDashboard: (from?:string,to?:string) => apiRequest<{nombreReceptions:number;poidsTotalKg:number;capaciteTraitement:number;capaciteUtilisee:number;capaciteRestante:number;qualites:Record<string,number>}>(`${endpoints.pressoirDashboard}${from||to?`?${from?`from=${from}`:''}${from&&to?'&':''}${to?`to=${to}`:''}`:''}`),
   publicMap: () => apiRequest<VergerCartePublique[]>(endpoints.cartePublique),
   map: () => apiRequest<VergerCarte[]>(endpoints.carteComplete),
   rendement: () => apiRequest<RendementVerger[]>(endpoints.rendement),

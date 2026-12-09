@@ -1,12 +1,18 @@
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8087').replace(/\/$/, '');
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8099').replace(/\/$/, '');
 
 export type TokenProvider = () => string | null | undefined;
 
 let tokenProvider: TokenProvider = () => null;
+let onUnauthorized: () => void = () => {};
 
-/** L'authentification appartient au socle commun; M3 reçoit seulement un fournisseur de JWT. */
+/** L'authentification appartient au socle commun; les modules reçoivent seulement un fournisseur de JWT. */
 export function configureTokenProvider(provider: TokenProvider) {
   tokenProvider = provider;
+}
+
+/** Appelé quand le serveur répond 401 alors qu'un jeton était envoyé (jeton expiré ou invalide). */
+export function configureUnauthorizedHandler(handler: () => void) {
+  onUnauthorized = handler;
 }
 
 export class ApiError extends Error {
@@ -35,6 +41,7 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
   const contentType = response.headers.get('content-type') || '';
   const payload: unknown = contentType.includes('application/json') ? await response.json() : await response.text();
   if (!response.ok) {
+    if (response.status === 401 && token) onUnauthorized();
     const message = typeof payload === 'object' && payload !== null && 'message' in payload
       ? String(payload.message)
       : `Erreur API (${response.status})`;

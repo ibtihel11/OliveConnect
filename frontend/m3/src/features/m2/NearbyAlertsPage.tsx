@@ -1,62 +1,103 @@
-import { useEffect, useState } from 'react';
-import { m2Api, type AlertItem } from '../../api/m2';
-import { useSession } from '../../auth/session';
+import { useMemo, useState, type FormEvent } from 'react';
+import { m2Api } from '../../api/m2';
+import type { Alerte, StatutAlerte } from '../../api/types';
 import { Button, Card } from '../../components/ui/Primitives';
-import { Empty, ErrorNotice, Loading, PageTitle, PermissionNotice } from '../common/states';
+import { TileMap, zoomForRadius, type MapMarker } from '../../components/ui/TileMap';
+import { Empty, ErrorNotice, PageTitle } from '../common/states';
+import { formatDate } from './NotificationsPage';
 
+/** Unité du paramètre `rayon` attendu par GET /api/alertes/proches. À passer à 'm' si le backend travaille en mètres. */
+const RADIUS_UNIT: 'km' | 'm' = 'km';
+const toMeters = (r: number) => (RADIUS_UNIT === 'km' ? r * 1000 : r);
+
+const color: Record<StatutAlerte, string> = { NOUVELLE: '#b5543a', PRISE_EN_CHARGE: '#c9a227', RESOLUE: '#526b36' };
+const badge: Record<StatutAlerte, string> = { NOUVELLE: 'badge-negative', PRISE_EN_CHARGE: 'badge-warning', RESOLUE: 'badge-positive' };
+
+function distanceKm(aLat: number, aLng: number, bLat: number, bLng: number) {
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const h = Math.sin(rad(bLat - aLat) / 2) ** 2 + Math.cos(rad(aLat)) * Math.cos(rad(bLat)) * Math.sin(rad(bLng - aLng) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+
+/** Responsable de collecte : recherche géospatiale des alertes autour d'un point (index 2dsphere). */
 export function NearbyAlertsPage() {
-  const { role } = useSession();
-  const [lat, setLat] = useState<number | ''>(34.74);
-  const [lng, setLng] = useState<number | ''>(10.76);
-  const [radius, setRadius] = useState<number | ''>(5);
-  const [alerts, setAlerts] = useState<AlertItem[]>([]);
+  const [form, setForm] = useState({ lat: '34.7406', lng: '10.7603', rayon: '10' });
+  const [searched, setSearched] = useState<{ lat: number; lng: number; rayon: number } | null>(null);
+  const [alerts, setAlerts] = useState<Alerte[]>([]);
+  const [selected, setSelected] = useState<string | null>(null);
   const [error, setError] = useState<unknown>();
-  const [loading, setLoading] = useState(false);
-  const [searched, setSearched] = useState(false);
-  const [selected, setSelected] = useState<string>();
-
-  useEffect(() => { if (role === 'RESPONSABLE_COLLECTE') void search(); }, [role]);
-
-  async function search() {
-    if (lat === '' || lng === '' || radius === '' || !Number.isFinite(lat) || lat < -90 || lat > 90
-      || !Number.isFinite(lng) || lng < -180 || lng > 180 || !Number.isFinite(radius) || radius <= 0 || radius > 500) {
-      setError(new Error('Saisissez une latitude entre -90 et 90, une longitude entre -180 et 180 et un rayon entre 0 et 500 km.'));
-      setAlerts([]); setSearched(true); return;
-    }
-    setLoading(true); setError(undefined); setSearched(true); setSelected(undefined);
-    try { setAlerts(await m2Api.nearbyAlerts(lat, lng, radius)); }
-    catch (e) { setAlerts([]); setError(e); }
-    finally { setLoading(false); }
-  }
+  const [geoMsg, setGeoMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+  const set = (k: keyof typeof form, v: string) => setForm(f => ({ ...f, [k]: v }));
 
   function locate() {
-    if (!navigator.geolocation) { setError(new Error('La géolocalisation n’est pas disponible dans ce navigateur.')); return; }
-    navigator.geolocation.getCurrentPosition(position => {
-      setLat(position.coords.latitude); setLng(position.coords.longitude); setError(undefined);
-    }, geoError => {
-      const message = geoError.code === geoError.PERMISSION_DENIED ? 'Autorisez la géolocalisation dans votre navigateur pour utiliser Ma position.'
-        : geoError.code === geoError.POSITION_UNAVAILABLE ? 'Votre position est indisponible.'
-          : 'La demande de position a expiré.';
-      setError(new Error(message));
-    }, { enableHighAccuracy: true, timeout: 10000 });
+    if (!navigator.geolocation) { setGeoMsg('La géolocalisation n’est pas disponible sur cet appareil.'); return; }
+    setGeoMsg('Localisation en cours…');
+    navigator.geolocation.getCurrentPosition(
+      p => { set('lat', p.coords.latitude.toFixed(6)); set('lng', p.coords.longitude.toFixed(6)); setGeoMsg('Position renseignée.'); },
+      () => setGeoMsg('Position refusée ou indisponible : saisissez les coordonnées à la main.'),
+      { enableHighAccuracy: true, timeout: 10_000 },
+    );
   }
 
-  if (role !== 'RESPONSABLE_COLLECTE') return <PermissionNotice roles={['RESPONSABLE_COLLECTE']} />;
-  const points = alerts.filter(a => Number.isFinite(a.latitude) && Number.isFinite(a.longitude));
+  async function search(e: FormEvent) {
+    e.preventDefault();
+    setError(undefined);
+    const lat = Number(form.lat), lng = Number(form.lng), rayon = Number(form.rayon);
+    if ([lat, lng, rayon].some(Number.isNaN) || form.lat === '' || form.lng === '' || form.rayon === '') { setError(new Error('Renseignez la latitude, la longitude et le rayon.')); return; }
+    if (lat < -90 || lat > 90 || lng < -180 || lng > 180) { setError(new Error('Coordonnées hors limites (latitude −90 à 90, longitude −180 à 180).')); return; }
+    if (rayon <= 0) { setError(new Error('Le rayon doit être strictement positif.')); return; }
+    setBusy(true);
+    try {
+      const found = await m2Api.nearbyAlerts(lat, lng, rayon);
+      setAlerts(found); setSearched({ lat, lng, rayon }); setSelected(null);
+    } catch (err) { setError(err); } finally { setBusy(false); }
+  }
+
+  const rows = useMemo(() => {
+    if (!searched) return [];
+    return alerts
+      .map(a => ({ a, d: a.latitude !== null && a.longitude !== null ? distanceKm(searched.lat, searched.lng, a.latitude, a.longitude) : null }))
+      .sort((x, y) => (x.d ?? Infinity) - (y.d ?? Infinity));
+  }, [alerts, searched]);
+
+  const markers: MapMarker[] = rows
+    .filter(r => r.a.latitude !== null && r.a.longitude !== null)
+    .map(r => ({ id: r.a.id, lat: r.a.latitude!, lng: r.a.longitude!, color: color[r.a.statut] ?? '#9a9a8c', label: `${r.a.type} · ${r.a.description}` }));
+
   return <div className="page-enter">
-    <PageTitle kicker="M2 · INTERVENTION TERRAIN" title="Alertes à proximité" description="Recherchez les alertes autour d’un point. Le rayon est exprimé en kilomètres." />
-    <Card className="form-grid">
-      <label className="field"><span>Latitude</span><input type="number" step="any" min="-90" max="90" className="field-input" value={lat} onChange={e => setLat(e.target.value === '' ? '' : Number(e.target.value))} /></label>
-      <label className="field"><span>Longitude</span><input type="number" step="any" min="-180" max="180" className="field-input" value={lng} onChange={e => setLng(e.target.value === '' ? '' : Number(e.target.value))} /></label>
-      <label className="field"><span>Rayon (km)</span><input type="number" min="0.1" max="500" step="0.1" className="field-input" value={radius} onChange={e => setRadius(e.target.value === '' ? '' : Number(e.target.value))} /></label>
-      <div className="form-actions"><Button type="button" onClick={locate}>Ma position</Button><Button type="button" onClick={() => void search()}>Rechercher</Button></div>
+    <PageTitle title="Alertes proches d’un point" />
+    {error ? <ErrorNotice error={error} /> : null}
+    <Card className="form-card">
+      <div className="card-heading"><div><span className="eyebrow eyebrow-dark">RECHERCHE GÉOSPATIALE</span><h2>Autour d’un point</h2></div></div>
+      <form className="form-grid" onSubmit={search}>
+        <label className="field"><span>Latitude</span><input className="field-input" type="number" step="any" required value={form.lat} onChange={e => set('lat', e.target.value)} /></label>
+        <label className="field"><span>Longitude</span><input className="field-input" type="number" step="any" required value={form.lng} onChange={e => set('lng', e.target.value)} /></label>
+        <label className="field"><span>Rayon ({RADIUS_UNIT})</span><input className="field-input" type="number" step="any" min="0" required value={form.rayon} onChange={e => set('rayon', e.target.value)} /></label>
+        <div className="form-actions geo-row">
+          <span className="subtle-note">{geoMsg}</span>
+          <Button variant="secondary" type="button" onClick={locate}>Ma position</Button>
+          <Button disabled={busy}>{busy ? 'Recherche…' : 'Rechercher'}</Button>
+        </div>
+      </form>
     </Card>
-    {Boolean(error) && <ErrorNotice error={error} />}
-    {loading ? <Loading /> : searched && !error && alerts.length === 0 ? <Empty>Aucune alerte n’est disponible dans ce rayon.</Empty> : <>
-      {points.length > 0 && <div className="map-card" style={{ height: 300, background: '#e9eadf', position: 'relative', borderRadius: 16, margin: '16px 0' }} aria-label="Carte des alertes">
-        {points.map(a => <button key={a.id} type="button" title={`${a.type}: ${a.description}`} onClick={() => setSelected(a.id)} style={{ position: 'absolute', left: `${Math.max(0, Math.min(100, ((a.longitude - (Number(lng) - 0.2)) / 0.4) * 100))}%`, top: `${Math.max(0, Math.min(100, 100 - ((a.latitude - (Number(lat) - 0.2)) / 0.4) * 100))}%` }}>●</button>)}
-      </div>}
-      {alerts.map(a => <Card key={a.id}><button type="button" onClick={() => setSelected(selected === a.id ? undefined : a.id)}><strong>{a.type} · {a.statut}</strong></button>{selected === a.id && <p>{a.description}<br />Verger {a.vergerId} · {new Date(a.dateCreation).toLocaleString()}<br />{a.latitude}, {a.longitude}</p>}</Card>)}
+
+    {searched && <>
+      <Card className="table-card">
+        <div className="card-heading"><div><span className="eyebrow eyebrow-dark">RÉSULTATS</span><h2>{rows.length} alerte{rows.length > 1 ? 's' : ''} dans un rayon de {searched.rayon} {RADIUS_UNIT}</h2></div></div>
+        {rows.length === 0 ? <Empty>Aucune alerte dans cette zone.</Empty> : <>
+          <TileMap center={searched} zoom={zoomForRadius(searched.lat, toMeters(searched.rayon))} radiusMeters={toMeters(searched.rayon)} markers={markers} selectedId={selected} onSelect={setSelected} />
+          <p className="subtle-note">Rouge : nouvelle · Jaune : prise en charge · Vert : résolue · La croix marque le point de recherche.</p>
+          <div className="table-wrap"><table className="data-table">
+            <thead><tr><th>Distance</th><th>Création</th><th>Type</th><th>Verger</th><th>Description</th><th>Statut</th></tr></thead>
+            <tbody>{rows.map(({ a, d }) => <tr key={a.id} className={selected === a.id ? 'is-selected' : undefined} onClick={() => setSelected(a.id)}>
+              <td>{d === null ? '—' : `${d.toFixed(1)} km`}</td><td>{formatDate(a.dateCreation)}</td><td>{a.type}</td><td>{a.vergerId}</td><td>{a.description}</td>
+              <td><span className={`badge ${badge[a.statut] ?? 'badge-neutral'}`}>{a.statut}</span></td>
+            </tr>)}</tbody>
+          </table></div>
+        </>}
+      </Card>
+      <p className="map-credit">© contributeurs OpenStreetMap</p>
     </>}
   </div>;
 }
