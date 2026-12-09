@@ -37,7 +37,7 @@ properties:
           requests: { cpu: 1.0, memoryInGB: 2.0 }
         environmentVariables:
           - { name: SPRING_PROFILES_ACTIVE, value: demo }
-          - { name: SERVER_PORT, value: "8080" }
+          - { name: SERVER_PORT, value: "8087" }
           - { name: SERVER_FORWARD_HEADERS_STRATEGY, value: framework }
           - { name: SPRING_MONGODB_URI, secureValue: "mongodb://oliveapp:${MONGO_APP_PW}@127.0.0.1:27017/oliveconnect?authSource=oliveconnect" }
           - { name: OLIVECONNECT_JWT_SECRET, secureValue: "${JWT_SECRET}" }

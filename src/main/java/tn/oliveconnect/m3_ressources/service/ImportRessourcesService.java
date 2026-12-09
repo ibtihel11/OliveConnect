@@ -8,6 +8,8 @@ import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.web.multipart.MultipartFile;
 import tn.oliveconnect.common.exception.BadRequestException;
 import tn.oliveconnect.m3_ressources.dto.BenneRequest;
@@ -33,6 +35,8 @@ import java.util.Set;
 @Service
 @RequiredArgsConstructor
 public class ImportRessourcesService {
+    @Autowired(required = false)
+    private MongoTemplate mongoTemplate;
 
     private static final String TYPE_COLUMN = "ressourceType";
     private static final Map<String, List<String>> CHAMPS_PAR_TYPE = Map.of(
@@ -49,6 +53,18 @@ public class ImportRessourcesService {
     private final MaterielService materielService;
 
     public ImportRessourcesResponse importer(MultipartFile fichier) {
+        try {
+            ImportRessourcesResponse rapport = traiter(fichier);
+            tracer(tn.oliveconnect.m3_ressources.entity.ImportExecution.from(rapport, "RESSOURCES_M3", fichier.getOriginalFilename()));
+            return rapport;
+        } catch (RuntimeException error) {
+            tracer(tn.oliveconnect.m3_ressources.entity.ImportExecution.failed("RESSOURCES_M3",
+                    fichier == null ? null : fichier.getOriginalFilename(), error));
+            throw error;
+        }
+    }
+
+    private ImportRessourcesResponse traiter(MultipartFile fichier) {
         if (fichier == null || fichier.isEmpty()) {
             throw new BadRequestException("Le fichier d'import est vide");
         }
@@ -75,7 +91,12 @@ public class ImportRessourcesService {
                 erreurs.add(new ImportErreurResponse(ligne.numero(), e.getMessage()));
             }
         }
-        return new ImportRessourcesResponse(lignes.size(), importes, erreurs.size(), List.copyOf(erreurs));
+        ImportRessourcesResponse rapport = new ImportRessourcesResponse(lignes.size(), importes, erreurs.size(), List.copyOf(erreurs));
+        return rapport;
+    }
+
+    private void tracer(tn.oliveconnect.m3_ressources.entity.ImportExecution execution) {
+        if (mongoTemplate != null) mongoTemplate.save(execution);
     }
 
     private Format detecterFormat(String nom, String contenu) {

@@ -10,7 +10,7 @@ spring:
       auto-index-creation: true
 
 server:
-  port: 8080
+  port: 8087
 
 management:
   endpoints:
@@ -19,6 +19,7 @@ management:
         include: health,info,metrics
 
 oliveconnect:
+  version: @project.version@
   jwt:
     # HS256, au moins 32 caractères. A surcharger en prod : OLIVECONNECT_JWT_SECRET
     # Doit être IDENTIQUE à la clé utilisée par M1 pour signer les tokens.

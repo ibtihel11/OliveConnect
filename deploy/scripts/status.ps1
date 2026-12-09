@@ -8,7 +8,7 @@ Write-Host "`n=== 2. Ressources (CPU, mémoire, réseau) ===" -ForegroundColor C
 docker stats --no-stream --format "table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.NetIO}}"
 
 Write-Host "`n=== 3. Santé de l'API (Spring Boot Actuator) ===" -ForegroundColor Cyan
-docker compose exec -T backend wget -qO- http://127.0.0.1:8080/actuator/health
+docker compose exec -T backend wget -qO- http://127.0.0.1:8087/actuator/health
 Write-Host ""
 
 Write-Host "`n=== 4. Statistiques Nginx ===" -ForegroundColor Cyan

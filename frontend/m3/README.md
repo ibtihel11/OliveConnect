@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Vite sert l’application sur `http://localhost:5173`. Le backend local est défini par `VITE_API_BASE_URL` dans `.env.local` et vaut `http://localhost:8099` par défaut.
+Vite sert l’application sur `http://localhost:5173`. Le backend local est défini par `VITE_API_BASE_URL` dans `.env.local` et vaut `http://localhost:8087` par défaut.
 
 ## Architecture
 
@@ -36,7 +36,7 @@ Le formulaire de jeton de développement utilise l’endpoint réel `/api/dev/to
 
 - M3 : listes paginées et CRUD de ressources, recherche par période, création/suppression des affectations, calendrier interne, seuils de stock bas, import multipart JSON/CSV et rapport des erreurs.
 - M4 : carte publique ou complète (`/api/public/carte`, `/api/carte/vergers`), indicateurs protégés par rôle, gestion du pressoir et réceptions. Les fonds cartographiques utilisent les tuiles OpenStreetMap avec attribution; les marqueurs utilisent les coordonnées reçues de M4.
-- Le port backend reste `8099`; aucune configuration Java n’est modifiée par ce frontend.
+- Le port backend local est `8087`; aucune configuration Java n’est modifiée par ce frontend.
 
 ## Rôles
 

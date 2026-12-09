@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "OliveConnect - M1 (auth, vergers, récoltes, tournées)",
-    "description": "Lancer le dossier '0. Connexions' en premier (il crée les comptes et stocke les JWT), puis les dossiers dans l'ordre. Prérequis : API sur localhost:8080, MongoDB lancé. Compte admin initial : admin@oliveconnect.tn / Admin@12345.",
+    "description": "Lancer le dossier '0. Connexions' en premier (il crée les comptes et stocke les JWT), puis les dossiers dans l'ordre. Prérequis : API sur localhost:8087, MongoDB lancé. Compte admin initial : admin@oliveconnect.tn / Admin@12345.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -2246,7 +2246,7 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:8080"
+      "value": "http://localhost:8087"
     },
     {
       "key": "tokenAdmin",

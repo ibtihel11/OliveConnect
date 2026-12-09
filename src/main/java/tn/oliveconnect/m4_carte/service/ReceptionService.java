@@ -70,11 +70,13 @@ public class ReceptionService {
     }
 
     /** Liste paginée, plus récentes d'abord, filtrable par tournée. */
-    public PageResponse<ReceptionResponse> lister(String tourneeId, int page, int size) {
+    public PageResponse<ReceptionResponse> lister(String responsableId, String tourneeId, int page, int size) {
         Pageable pageable = Paging.of(page, size, Sort.by(Sort.Direction.DESC, "dateReception"));
+        Pressoir pressoir = pressoirRepository.findByResponsableId(responsableId)
+                .orElseThrow(() -> new NotFoundException("Aucun pressoir associé à ce compte. Contactez l’administrateur pour vérifier l’association."));
         Page<Reception> result = (tourneeId == null || tourneeId.isBlank())
-                ? receptionRepository.findAll(pageable)
-                : receptionRepository.findByTourneeId(tourneeId, pageable);
+                ? receptionRepository.findByPressoirId(pressoir.getId(), pageable)
+                : receptionRepository.findByTourneeIdAndPressoirId(tourneeId, pressoir.getId(), pageable);
         return PageResponse.from(result.map(ReceptionResponse::from));
     }
 }

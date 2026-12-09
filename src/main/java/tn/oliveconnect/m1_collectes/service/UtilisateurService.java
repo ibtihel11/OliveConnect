@@ -61,8 +61,13 @@ public class UtilisateurService {
 
     public UtilisateurResponse modifierMonProfil(ProfilUpdateRequest request) {
         Utilisateur u = trouver(currentUser.id());
+        String email = normaliser(request.email());
+        if (repository.existsByEmailAndIdNot(email, u.getId())) {
+            throw new BusinessConflictException("Un compte existe déjà avec cet email");
+        }
         u.setNom(request.nom().trim());
         u.setPrenom(request.prenom().trim());
+        u.setEmail(email);
         u.setTelephone(request.telephone());
         if (request.nouveauMotDePasse() != null && !request.nouveauMotDePasse().isBlank()) {
             if (request.ancienMotDePasse() == null

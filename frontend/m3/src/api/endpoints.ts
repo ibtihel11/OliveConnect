@@ -19,7 +19,11 @@ export const endpoints = {
   pressoirs: '/api/pressoirs',
   receptions: '/api/receptions',
   devToken: '/api/dev/token',
-  // Contrats documentés pour M1/M2, sans contrôleurs correspondants dans ce dépôt.
+  supervision: '/api/supervision/serveur',
+  importsHistory: '/api/supervision/imports',
+  nearbyAlerts: '/api/alertes/proches',
+  pressoirDashboard: '/api/dashboard/pressoir',
+  // Contrôleurs M1/M2 livrés.
   m1: {
     login: '/api/auth/login', register: '/api/auth/register', me: '/api/utilisateurs/me', users: '/api/utilisateurs',
     vergers: '/api/vergers', recoltes: '/api/recoltes', tournees: '/api/tournees', varietes: '/api/varietes',

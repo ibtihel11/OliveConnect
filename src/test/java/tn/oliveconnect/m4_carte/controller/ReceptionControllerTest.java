@@ -129,9 +129,9 @@ class ReceptionControllerTest {
     }
 
     @Test
-    @WithMockUser(username = "u-agri1", roles = "AGRICULTEUR")
-    void consultationOuverteATousLesProfilsConnectes() throws Exception {
-        when(receptionService.lister("t7", 0, 20)).thenReturn(new PageResponse<>(List.of(
+    @WithMockUser(username = "u-pressoir", roles = "RESPONSABLE_PRESSOIR")
+    void consultationLimiteeAuResponsablePressoir() throws Exception {
+        when(receptionService.lister("u-pressoir", "t7", 0, 20)).thenReturn(new PageResponse<>(List.of(
                 new ReceptionResponse("rc1", "t7", "b3", "p1", LocalDateTime.of(2026, 11, 18, 9, 0), 100.0,
                         QualiteReception.EXCELLENTE)), 0, 20, 1));
 
@@ -141,6 +141,12 @@ class ReceptionControllerTest {
                 .andExpect(jsonPath("$.page").value(0))
                 .andExpect(jsonPath("$.size").value(20))
                 .andExpect(jsonPath("$.totalElements").value(1));
+    }
+
+    @Test
+    @WithMockUser(username = "u-agri1", roles = "AGRICULTEUR")
+    void consultationRefuseeAuxAutresRoles() throws Exception {
+        mockMvc.perform(get("/api/receptions")).andExpect(status().isForbidden());
     }
 
     @Test

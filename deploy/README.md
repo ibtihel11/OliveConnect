@@ -17,7 +17,7 @@ docker compose up -d --build
                            │  /api/*       → proxy vers le backend (réseau interne "edge")                            │
                            └───────────────────────────────┬──────────────────────────────────────────────────────────┘
                                                            ▼
-                                      Backend Spring Boot :8080 (non publié, utilisateur non-root)
+                                      Backend Spring Boot :8087 (non publié, utilisateur non-root)
                                                            ▼  réseau "data" (internal : sans accès extérieur)
                                       MongoDB 7 (authentification, utilisateur à droits limités)   ◀── Service "backup"
                                                                                                         (mongodump + rotation)
@@ -36,7 +36,7 @@ Le frontend est compilé dans l'image Nginx (étape `node` du Dockerfile) et app
 
 - Docker Desktop (Windows) démarré, PowerShell 7.
 - Ports **80 et 443** libres (sinon : `HTTP_PORT=8080` / `HTTPS_PORT=8443` et `PUBLIC_URL=https://localhost:8443` dans `.env`).
-- **Arrêter** l'application et MongoDB lancés en local pour les tests (le port 8080 doit être libre/fermé pour la vérification).
+- **Arrêter** l'application et MongoDB lancés en local pour les tests (le port 8087 doit être libre/fermé pour la vérification).
 ## 4. Commandes utiles
 
 ```powershell

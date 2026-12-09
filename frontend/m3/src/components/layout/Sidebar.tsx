@@ -14,7 +14,8 @@ const groups:Group[]=[
     {label:'Comptes & variétés',to:'/utilisateurs',icon:'people',roles:['ADMINISTRATEUR']},
   ]},
   {key:'m2',code:'M2',name:'Alertes',items:[
-    {label:'Alertes agricoles',to:'/alertes',icon:'spark',roles:['AGRICULTEUR','RESPONSABLE_COLLECTE','CHEF_EQUIPE','ADMINISTRATEUR']},
+    {label:'Mes alertes',to:'/alertes',icon:'spark',roles:['AGRICULTEUR']},
+    {label:'Alertes à proximité',to:'/alertes/proximite',icon:'spark',roles:['RESPONSABLE_COLLECTE']},
     {label:'Notifications',to:'/notifications',icon:'box'},
   ]},
   {key:'m3',code:'M3',name:'Ressources',items:[
@@ -31,12 +32,14 @@ const groups:Group[]=[
   {key:'m4',code:'M4',name:'Cartographie',items:[
     {label:'Carte des vergers',to:'/carte',icon:'leaf'},
     {label:'Indicateurs',to:'/indicateurs',icon:'grid',roles:['RESPONSABLE_COLLECTE','ADMINISTRATEUR']},
+    {label:'Supervision serveur',to:'/supervision/serveur',icon:'grid',roles:['ADMINISTRATEUR']},
+    {label:'Historique des imports',to:'/supervision/imports',icon:'upload',roles:['ADMINISTRATEUR']},
     {label:'Pressoir & réceptions',to:'/pressoir',icon:'truck',roles:['RESPONSABLE_PRESSOIR']},
   ]},
 ];
 
 function ModuleLinks({group,role,onNavigate}:{group:Group;role:Role|null;onNavigate:()=>void}){
-  const visible=group.items.filter(item=>!item.roles||!role||item.roles.includes(role));
+  const visible=group.items.filter(item=>!item.roles||(role!==null&&item.roles.includes(role)));
   if(!visible.length)return null;
   return <div className="module-links"><div className="module-links-heading">{group.code} · {group.name}</div>{visible.map(item=><NavLink key={item.to} to={item.to} onClick={onNavigate} className={({isActive})=>`module-link${isActive?' is-active':''}`}><Icon name={item.icon}/><span>{item.label}</span></NavLink>)}</div>;
 }
@@ -61,13 +64,14 @@ export function Sidebar(){
           <div className="module-menu-panel"><ModuleLinks group={group} role={role} onNavigate={close}/></div>
         </details>)}
       </nav>
-      <Link to="/connexion" className="account-link" aria-label="Gestion de session"><span className="account-status"/><span>{role??'Connexion'}</span><span className="account-avatar">{role?role.slice(0,2):'OC'}</span></Link>
+      <div className="account-actions">{role&&<Link to="/profil" className="account-link">Mon profil</Link>}<Link to="/connexion" className="account-link" aria-label="Gestion de session"><span className="account-status"/><span>{role??'Connexion'}</span><span className="account-avatar">{role?role.slice(0,2):'OC'}</span></Link></div>
     </div>
     {mobileOpen&&<>
       <button className="mobile-nav-scrim" aria-label="Fermer la navigation" onClick={close}/>
       <nav className="mobile-navigation" aria-label="Navigation mobile">
         <NavLink to="/" end onClick={close} className={({isActive})=>`mobile-home${isActive?' is-active':''}`}><Icon name="grid"/>Vue d’ensemble</NavLink>
         {groups.map(group=><ModuleLinks key={group.key} group={group} role={role} onNavigate={close}/>)}
+        {role&&<Link to="/profil" className="mobile-account" onClick={close}>Mon profil</Link>}
         <Link to="/connexion" className="mobile-account" onClick={close}>Gérer la session <span>{role??'Jeton JWT'}</span></Link>
       </nav>
     </>}

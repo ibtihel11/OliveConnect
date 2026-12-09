@@ -57,8 +57,8 @@ $codes = 1..15 | ForEach-Object {
 $n429 = ($codes | Where-Object { $_ -eq "429" }).Count
 Add-Result "Securite" "Limitation de debit sur le login (429)" ($n429 -ge 1) "15 requetes rapides -> $n429 reponse(s) 429 : $($codes -join ' ')"
 
-$c = [string](& curl.exe -s -o NUL -w "%{http_code}" --max-time 4 "http://localhost:8080/actuator/health")
-Add-Result "Securite" "Backend non expose directement (port 8080 ferme)" ($c -eq "000") "HTTP $c (000 = injoignable, attendu)"
+$c = [string](& curl.exe -s -o NUL -w "%{http_code}" --max-time 4 "http://localhost:8087/actuator/health")
+Add-Result "Securite" "Backend non expose directement (port 8087 ferme)" ($c -eq "000") "HTTP $c (000 = injoignable, attendu)"
 
 # ---------------- PERFORMANCE ----------------
 $html = (& curl.exe -sk --max-time 20 "$HttpsUrl/") -join "`n"

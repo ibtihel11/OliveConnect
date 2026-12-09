@@ -70,7 +70,7 @@ export interface AuthResult { token: string; type: string; utilisateur: Utilisat
 export interface RegisterInput { nom: string; prenom: string; email: string; motDePasse: string; telephone?: string }
 export interface UtilisateurCreateInput { nom: string; prenom: string; email: string; motDePasse: string; telephone?: string; role: Role }
 export interface UtilisateurUpdateInput { nom: string; prenom: string; telephone?: string; role: Role; actif: boolean; motDePasse?: string }
-export interface ProfilUpdateInput { nom: string; prenom: string; telephone?: string; ancienMotDePasse?: string; nouveauMotDePasse?: string }
+export interface ProfilUpdateInput { nom: string; prenom: string; email: string; telephone?: string; ancienMotDePasse?: string; nouveauMotDePasse?: string }
 export interface Variete { id: string; nom: string; description: string | null }
 export interface ParcelleDto { id?: string; nom: string; superficie: number; varieteId: string }
 export interface Verger {

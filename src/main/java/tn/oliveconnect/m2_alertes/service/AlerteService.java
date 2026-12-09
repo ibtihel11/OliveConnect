@@ -66,14 +66,14 @@ public class AlerteService {
 
     /** @param rayonKm rayon de recherche en kilomètres */
     public List<AlerteResponse> proches(double lat, double lng, double rayonKm) {
-        if (lat < -90 || lat > 90) {
+        if (!Double.isFinite(lat) || lat < -90 || lat > 90) {
             throw new BadRequestException("lat doit être comprise entre -90 et 90");
         }
-        if (lng < -180 || lng > 180) {
+        if (!Double.isFinite(lng) || lng < -180 || lng > 180) {
             throw new BadRequestException("lng doit être comprise entre -180 et 180");
         }
-        if (rayonKm <= 0) {
-            throw new BadRequestException("rayon doit être strictement positif (en km)");
+        if (!Double.isFinite(rayonKm) || rayonKm <= 0 || rayonKm > 500) {
+            throw new BadRequestException("rayon doit être strictement positif et inférieur ou égal à 500 km");
         }
         return repository.findByLocationNear(new Point(lng, lat), new Distance(rayonKm, Metrics.KILOMETERS))
                 .stream().map(AlerteResponse::from).toList();

@@ -22,7 +22,7 @@ Projet de groupe (4 membres) – 2ème année ING INFO : Bases de données massi
 ./mvnw test                   # lancer les tests
 ```
 
-API disponible sur `http://localhost:8080/api`.
+API disponible sur `http://localhost:8087/api`.
 
 ## Qui travaille où
 

@@ -152,6 +152,9 @@ class AlerteServiceTest {
         assertThatThrownBy(() -> service.proches(95, 10, 5)).isInstanceOf(BadRequestException.class);
         assertThatThrownBy(() -> service.proches(34, -200, 5)).isInstanceOf(BadRequestException.class);
         assertThatThrownBy(() -> service.proches(34, 10, 0)).isInstanceOf(BadRequestException.class);
+        assertThatThrownBy(() -> service.proches(Double.NaN, 10, 5)).isInstanceOf(BadRequestException.class);
+        assertThatThrownBy(() -> service.proches(34, 10, Double.POSITIVE_INFINITY)).isInstanceOf(BadRequestException.class);
+        assertThatThrownBy(() -> service.proches(34, 10, 501)).isInstanceOf(BadRequestException.class);
     }
 
     // ---------- accès simultanés / échec de M1 ----------

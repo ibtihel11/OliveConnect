@@ -62,6 +62,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 .module-link:hover,.module-link.is-active{background:#f1eee3;color:var(--forest)}
 .module-link.is-active{font-weight:700}
 .account-link{display:flex;align-items:center;gap:9px;padding-left:15px;border-left:1px solid var(--line);color:#67715f;font-size:9px;white-space:nowrap}
+.account-actions{display:flex;align-items:center;gap:8px}
+.notification-bell{position:relative;display:grid;place-items:center;color:var(--olive);padding:8px}.notification-bell span{position:absolute;top:0;right:0;min-width:16px;height:16px;border-radius:999px;background:#b44c39;color:white;font-size:9px;text-align:center;line-height:16px}
 .account-status,.session-light{width:6px;height:6px;border-radius:50%;background:#b9b7a9}
 .account-status{background:var(--natural)}
 .account-avatar{display:grid;place-items:center;width:31px;height:31px;margin-left:2px;border:1px solid #e0d9c9;border-radius:50%;background:#f3f0e5;color:var(--forest);font:600 10px var(--serif)}

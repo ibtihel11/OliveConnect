@@ -10,10 +10,12 @@ import org.mockito.quality.Strictness;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import tn.oliveconnect.common.exception.BusinessConflictException;
+import tn.oliveconnect.common.exception.BadRequestException;
 import tn.oliveconnect.common.exception.ForbiddenException;
 import tn.oliveconnect.common.security.JwtService;
 import tn.oliveconnect.m1_collectes.dto.AuthResponse;
 import tn.oliveconnect.m1_collectes.dto.LoginRequest;
+import tn.oliveconnect.m1_collectes.dto.ProfilUpdateRequest;
 import tn.oliveconnect.m1_collectes.dto.RegisterRequest;
 import tn.oliveconnect.m1_collectes.dto.UtilisateurResponse;
 import tn.oliveconnect.m1_collectes.entity.Role;
@@ -68,6 +70,75 @@ class UtilisateurServiceTest {
         assertEquals("AGRICULTEUR", r.role());
         assertEquals("ali@mail.tn", r.email());
         assertTrue(r.actif());
+    }
+
+    @Test
+    void profilModifieUniquementLesDonneesDuCompteConnecteEtNeRetournePasLeHash() {
+        Utilisateur u = compte(true);
+        when(currentUser.id()).thenReturn("u1");
+        when(repository.findById("u1")).thenReturn(Optional.of(u));
+        when(repository.existsByEmailAndIdNot("nouveau@mail.tn", "u1")).thenReturn(false);
+        when(repository.save(any(Utilisateur.class))).thenAnswer(i -> i.getArgument(0));
+
+        UtilisateurResponse result = service.modifierMonProfil(new ProfilUpdateRequest(
+                "  NouveauNom ", " NouveauPrenom ", "Nouveau@mail.tn", "555", null, null));
+
+        assertEquals("NouveauNom", result.nom());
+        assertEquals("NouveauPrenom", result.prenom());
+        assertEquals("nouveau@mail.tn", result.email());
+        assertEquals("555", result.telephone());
+        assertEquals("AGRICULTEUR", result.role());
+        assertEquals("HASH", u.getMotDePasse());
+        verify(repository).save(u);
+    }
+
+    @Test
+    void profilRefuseEmailDejaUtilise() {
+        when(currentUser.id()).thenReturn("u1");
+        when(repository.findById("u1")).thenReturn(Optional.of(compte(true)));
+        when(repository.existsByEmailAndIdNot("autre@mail.tn", "u1")).thenReturn(true);
+        assertThrows(BusinessConflictException.class, () -> service.modifierMonProfil(
+                new ProfilUpdateRequest("Nom", "Prenom", "autre@mail.tn", null, null, null)));
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void changementMotDePasseExigeAncienEtRefuseUnAncienIncorrect() {
+        Utilisateur u = compte(true);
+        when(currentUser.id()).thenReturn("u1");
+        when(repository.findById("u1")).thenReturn(Optional.of(u));
+        when(repository.existsByEmailAndIdNot("ali@mail.tn", "u1")).thenReturn(false);
+        when(passwordEncoder.matches("mauvais", "HASH")).thenReturn(false);
+        assertThrows(BadRequestException.class, () -> service.modifierMonProfil(
+                new ProfilUpdateRequest("Nom", "Prenom", "ali@mail.tn", null, "mauvais", "nouveau123")));
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void changementMotDePasseSansAncienEstRefuse() {
+        when(currentUser.id()).thenReturn("u1");
+        when(repository.findById("u1")).thenReturn(Optional.of(compte(true)));
+        when(repository.existsByEmailAndIdNot("ali@mail.tn", "u1")).thenReturn(false);
+        assertThrows(BadRequestException.class, () -> service.modifierMonProfil(
+                new ProfilUpdateRequest("Nom", "Prenom", "ali@mail.tn", null, null, "nouveau123")));
+        verify(passwordEncoder, never()).encode("nouveau123");
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void changementMotDePasseEncodeLeNouveauHash() {
+        Utilisateur u = compte(true);
+        when(currentUser.id()).thenReturn("u1");
+        when(repository.findById("u1")).thenReturn(Optional.of(u));
+        when(repository.existsByEmailAndIdNot("ali@mail.tn", "u1")).thenReturn(false);
+        when(passwordEncoder.matches("ancien123", "HASH")).thenReturn(true);
+        when(passwordEncoder.encode("nouveau123")).thenReturn("NEW_HASH");
+        when(repository.save(any(Utilisateur.class))).thenAnswer(i -> i.getArgument(0));
+
+        service.modifierMonProfil(new ProfilUpdateRequest("Nom", "Prenom", "ali@mail.tn", null, "ancien123", "nouveau123"));
+
+        assertEquals("NEW_HASH", u.getMotDePasse());
+        verify(repository).save(u);
     }
 
     @Test

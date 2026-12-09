@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -33,10 +34,11 @@ public class ReceptionController {
     }
 
     @GetMapping
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasRole('RESPONSABLE_PRESSOIR')")
     public PageResponse<ReceptionResponse> lister(@RequestParam(required = false) String tourneeId,
                                                   @RequestParam(defaultValue = "0") int page,
-                                                  @RequestParam(defaultValue = "20") int size) {
-        return receptionService.lister(tourneeId, page, size);
+                                                  @RequestParam(defaultValue = "20") int size,
+                                                  Authentication authentication) {
+        return receptionService.lister(authentication.getName(), tourneeId, page, size);
     }
 }

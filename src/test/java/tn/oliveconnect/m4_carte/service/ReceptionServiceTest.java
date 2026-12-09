@@ -34,6 +34,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -163,10 +164,11 @@ class ReceptionServiceTest {
     void listeFiltreeParTourneeEstPaginee() {
         Reception r = Reception.builder().id("rc1").tourneeId("t7").benneId("b3").pressoirId("p1")
                 .poids(100.0).qualite(QualiteReception.BONNE).dateReception(LocalDateTime.of(2026, 11, 18, 9, 0)).build();
-        when(receptionRepository.findByTourneeId(any(String.class), any(Pageable.class)))
-                .thenAnswer(inv -> new PageImpl<>(List.of(r), inv.getArgument(1), 1));
+        when(pressoirRepository.findByResponsableId("u-pressoir")).thenReturn(Optional.of(pressoir("u-pressoir")));
+        when(receptionRepository.findByTourneeIdAndPressoirId(eq("t7"), eq("p1"), any(Pageable.class)))
+                .thenAnswer(inv -> new PageImpl<>(List.of(r), inv.getArgument(2), 1));
 
-        PageResponse<ReceptionResponse> page = service.lister("t7", 0, 20);
+        PageResponse<ReceptionResponse> page = service.lister("u-pressoir", "t7", 0, 20);
 
         assertEquals(1, page.totalElements());
         assertEquals(0, page.page());
@@ -175,18 +177,26 @@ class ReceptionServiceTest {
     }
 
     @Test
-    void listeSansTourneeLitToutesLesReceptions() {
-        when(receptionRepository.findAll(any(Pageable.class)))
-                .thenAnswer(inv -> new PageImpl<Reception>(List.of(), inv.getArgument(0), 0));
+    void listeSansTourneeNeLitQueLePressoirDuResponsable() {
+        when(pressoirRepository.findByResponsableId("u-pressoir")).thenReturn(Optional.of(pressoir("u-pressoir")));
+        when(receptionRepository.findByPressoirId(eq("p1"), any(Pageable.class)))
+                .thenAnswer(inv -> new PageImpl<Reception>(List.of(), inv.getArgument(1), 0));
 
-        assertEquals(0, service.lister(null, 0, 20).totalElements());
-        verify(receptionRepository, never()).findByTourneeId(any(), any());
+        assertEquals(0, service.lister("u-pressoir", null, 0, 20).totalElements());
+        verify(receptionRepository, never()).findAll(any(Pageable.class));
+    }
+
+    @Test
+    void listeSansAssociationDonne404() {
+        when(pressoirRepository.findByResponsableId("u-pressoir")).thenReturn(Optional.empty());
+        assertThrows(NotFoundException.class, () -> service.lister("u-pressoir", null, 0, 20));
+        verify(receptionRepository, never()).findAll(any(Pageable.class));
     }
 
     @Test
     void paginationInvalideDonne400() {
-        assertThrows(BadRequestException.class, () -> service.lister(null, -1, 20));
-        assertThrows(BadRequestException.class, () -> service.lister(null, 0, 0));
-        assertThrows(BadRequestException.class, () -> service.lister(null, 0, 101));
+        assertThrows(BadRequestException.class, () -> service.lister("u-pressoir", null, -1, 20));
+        assertThrows(BadRequestException.class, () -> service.lister("u-pressoir", null, 0, 0));
+        assertThrows(BadRequestException.class, () -> service.lister("u-pressoir", null, 0, 101));
     }
 }
